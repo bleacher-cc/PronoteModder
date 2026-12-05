@@ -1,5 +1,5 @@
 <p align="center">
-  <font size="7"><b><img src="preview/icon.png" width="32" align="absmiddle"> Pronote Modder</b></font>
+  <big><big><big><b><img src="preview/icon.png" width="32" align="absmiddle"> Pronote Modder</b></big></big></big>
 </p>
 
 Customize and deploy **Pronote Mobile** (Android) with a modern dark theme, in one click.
