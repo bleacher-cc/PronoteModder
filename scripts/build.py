@@ -791,5 +791,5 @@ subprocess.check_call([apks, "sign", "--ks", ks_path, "--ks-key-alias", "Pronote
 print("BUILD OK:", signed)
 out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
 print(out.strip())
-subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"])
+subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 print("LAUNCHED")

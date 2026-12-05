@@ -3,7 +3,7 @@ chcp 65001 >nul <nul
 cls
 powershell -NoProfile -Command "Get-Content 'scripts\banner.txt' | ForEach-Object { Write-Host $_ -ForegroundColor Green }"
 echo.
-powershell -NoProfile -Command "Write-Host '  Choose a theme ' -NoNewline; Write-Host ([char]0x2193) -ForegroundColor Green"
+powershell -NoProfile -Command "Write-Host '  Choose a theme ' -NoNewline; Write-Host ([char]0x2193)"
 echo.
 echo   1) Gray           6) OLED Black
 echo   2) Pink           7) Electric Blue
