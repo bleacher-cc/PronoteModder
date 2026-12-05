@@ -1,4 +1,5 @@
 @echo off
+title Pronote Modder
 chcp 65001 >nul <nul
 :start
 cls

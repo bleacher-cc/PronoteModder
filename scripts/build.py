@@ -779,24 +779,24 @@ idx_path = os.path.join(ASSETS_DIR, "index.html")
 ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
 
 if not os.path.isdir(DEPENDENCIES_DIR) or not os.path.exists(os.path.join(DEPENDENCIES_DIR, "bt")):
-    print("[*] Downloading dependencies...")
+    print("  [*] Downloading dependencies...")
     _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/deps.zip",
               os.path.join(PROJECT_DIR, "deps.zip"))
     with zipfile.ZipFile(os.path.join(PROJECT_DIR, "deps.zip")) as z:
         z.extractall(PROJECT_DIR)
     os.remove(os.path.join(PROJECT_DIR, "deps.zip"))
 else:
-    print("[-] Dependencies already downloaded")
+    print("  [-] Dependencies already downloaded")
 
 if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
-    print("[*] Downloading assets...")
+    print("  [*] Downloading assets...")
     _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/assets.zip",
               os.path.join(PROJECT_DIR, "assets.zip"))
     with zipfile.ZipFile(os.path.join(PROJECT_DIR, "assets.zip")) as z:
         z.extractall(PROJECT_DIR)
     os.remove(os.path.join(PROJECT_DIR, "assets.zip"))
 else:
-    print("[-] Assets already downloaded")
+    print("  [-] Assets already downloaded")
 
 za, apks, java_home = find_tools()
 if not za or not apks:
@@ -807,10 +807,10 @@ if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
     sys.exit(1)
 
 os.makedirs(BUILD_DIR, exist_ok=True)
-print(f"[*] Injecting theme -> {theme['name']}...")
+print(f"  [*] Injecting theme -> {theme['name']}...")
 inject_js = generate_inject_js(theme, opts)
 loader_js = build_loader_js(inject_js, theme["bg"], opts["kill_telemetry"])
-print("[-] Theme injected")
+print("  [-] Theme injected")
 
 with open(idx_path, "r", encoding="utf-8") as f:
     idx = f.read()
@@ -842,27 +842,27 @@ with zipfile.ZipFile(src_apk, "r") as zin, zipfile.ZipFile(unsigned, "w") as zou
             zi = zipfile.ZipInfo(name, date_time=(2024, 1, 1, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_DEFLATED
             zout.writestr(zi, data)
-print("[*] Building APK")
+print("  [*] Building APK")
 subprocess.check_call([za, "-f", "-p", "4", unsigned, aligned])
-print("[-] APK Builded")
+print("  [-] APK Builded")
 env = os.environ.copy()
 if java_home:
     env["JAVA_HOME"] = java_home
-print("[*] Signing APK...")
+print("  [*] Signing APK...")
 subprocess.check_call([apks, "sign", "--ks", ks_path, "--ks-key-alias", "PronoteModder",
                       "--ks-pass", "pass:nyxnyx", "--key-pass", "pass:nyxnyx",
                       "--out", signed, aligned], env=env)
 
 pass
-print("[-] APK signed")
+print("  [-] APK signed")
 print()
-print("[+] Build successful in -> ", signed)
+print("  [+] Build successful in -> ", signed)
 print()
-print("[*] Installing on phone via ADB...")
+print("  [*] Installing on phone via ADB...")
 print()
 out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
 print(out.strip())
 subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-print("LAUNCHED")
+print("  LAUNCHED")
 print()
-print("[-] Installation and Launching successful !")
+print("  [-] Installation and Launching successful !")
