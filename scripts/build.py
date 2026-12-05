@@ -773,13 +773,20 @@ new_files = {
     "assets/www/index.html": idx.encode("utf-8"),
 }
 with zipfile.ZipFile(src_apk, "r") as zin, zipfile.ZipFile(unsigned, "w") as zout:
+    existing = {item.filename for item in zin.infolist()}
     for item in zin.infolist():
+        if item.filename == "assets/www/js/nyx-mod.js":
+            continue  # replaced by PronoteModder-mod.js
         data = new_files[item.filename] if item.filename in new_files else zin.read(item.filename)
         zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
         zi.compress_type = zipfile.ZIP_DEFLATED if item.compress_type == zipfile.ZIP_DEFLATED else zipfile.ZIP_STORED
         zi.external_attr = item.external_attr
         zout.writestr(zi, data)
-
+    for name, data in new_files.items():
+        if name not in existing:
+            zi = zipfile.ZipInfo(name, date_time=(2024, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zout.writestr(zi, data)
 subprocess.check_call([za, "-f", "-p", "4", unsigned, aligned])
 env = os.environ.copy()
 if java_home:
