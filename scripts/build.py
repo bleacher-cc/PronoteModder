@@ -173,6 +173,8 @@ def find_tools():
         for v in versions:
             d = os.path.join(bt_dir, v)
             za = os.path.join(d, "zipalign.exe")
+            if not os.path.exists(za):
+                za = os.path.join(d, "zipalign")
             apks = os.path.join(d, "apksigner.bat")
             if not os.path.exists(apks):
                 apks = os.path.join(d, "apksigner")
@@ -199,16 +201,16 @@ def _find_java_home(preferred_dir=None):
     if preferred_dir and os.path.isdir(preferred_dir):
         for d in sorted(os.listdir(preferred_dir), reverse=True):
             p = os.path.join(preferred_dir, d)
-            if os.path.isdir(p) and os.path.exists(os.path.join(p, "bin", "java.exe")):
+            if os.path.isdir(p) and (os.path.exists(os.path.join(p, "bin", "java.exe")) or os.path.exists(os.path.join(p, "bin", "java"))):
                 return p
     jh = os.environ.get("JAVA_HOME")
-    if jh and os.path.exists(os.path.join(jh, "bin", "java.exe")):
+    if jh and (os.path.exists(os.path.join(jh, "bin", "java.exe")) or os.path.exists(os.path.join(jh, "bin", "java"))):
         return jh
     jre_dir = os.path.join(DEPENDENCIES_DIR, "jre")
     if os.path.isdir(jre_dir):
         for d in sorted(os.listdir(jre_dir), reverse=True):
             p = os.path.join(jre_dir, d)
-            if os.path.isdir(p) and os.path.exists(os.path.join(p, "bin", "java.exe")):
+            if os.path.isdir(p) and (os.path.exists(os.path.join(p, "bin", "java.exe")) or os.path.exists(os.path.join(p, "bin", "java"))):
                 return p
     java = _which("java.exe") or _which("java")
     if java:
@@ -718,6 +720,39 @@ FEATURES = [
 ]
 
 def _interactive():
+    try:
+        import msvcrt
+    except ImportError:
+        msvcrt = None
+    if msvcrt is None:
+        # Fallback for non-Windows: simple numbered input
+        print("  Choose a theme:")
+        print()
+        for i, t in enumerate(THEMES, 1):
+            print(f"   {i:2d}) {t['name']}")
+        print()
+        while True:
+            c = input("  Enter number: ").strip()
+            if c.isdigit() and 1 <= int(c) <= len(THEMES):
+                theme = THEMES[int(c) - 1]
+                break
+            print("  Invalid choice.")
+        opts = {k: True for k, _ in FEATURES}
+        print()
+        print("  Features (enter numbers to toggle, 0 to build):")
+        for i, (k, label) in enumerate(FEATURES, 1):
+            print(f"   {i:2d}) [{'X' if opts[k] else ' '}] {label}")
+        while True:
+            c = input("  Toggle (0 to build): ").strip()
+            if c == "0":
+                break
+            if c.isdigit() and 1 <= int(c) <= len(FEATURES):
+                k = FEATURES[int(c) - 1][0]
+                opts[k] = not opts[k]
+                for i, (kk, label) in enumerate(FEATURES, 1):
+                    print(f"   {i:2d}) [{'X' if opts[kk] else ' '}] {label}")
+        return theme, opts
+    # Windows interactive with arrow keys
     import msvcrt
     # theme selection
     for i, t in enumerate(THEMES, 1):
