@@ -40,7 +40,7 @@ The release contains the pre-built tools, base APK and keystore. Extract them in
 ## Usage
 
 1. Connect your phone via USB (debugging authorized).
-2. Double-click `PronoteModder.bat`.
+2. Windows: double-click `PronoteModder.bat`. Linux/macOS: run `./PronoteModder.sh`.
 3. Pick a theme from the menu and press Enter.
 
 The script builds, signs and installs the APK automatically via ADB.
