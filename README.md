@@ -33,18 +33,17 @@ The release contains the pre-built tools, base APK and keystore. Extract them in
 
 ## Requirements
 
-1. Python 3 (tkinter included, no pip dependencies)
+1. Python 3 (no pip dependencies)
 2. ADB in PATH (USB debugging enabled on the phone)
 3. Android build tools (`zipalign`, `apksigner`, `jre`) — included in the release
 
 ## Usage
 
-Double-click `PronoteModder.bat` (green theme menu + build).
-
 1. Connect your phone via USB (debugging authorized).
-2. Check the green "Connected" status (refresh ADB if needed).
-3. Pick a theme and toggle the options.
-4. Click **Build, Sign & Install via ADB**.
+2. Double-click `PronoteModder.bat`.
+3. Pick a theme from the menu and press Enter.
+
+The script builds, signs and installs the APK automatically via ADB.
 
 ## License
 
