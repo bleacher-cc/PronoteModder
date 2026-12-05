@@ -1,6 +1,8 @@
+import os
+import shutil
+import signal
 import subprocess
 import sys
-import signal
 
 signal.signal(signal.SIGINT, lambda s, f: sys.exit(0))
 
@@ -16,15 +18,82 @@ def _ensure_package(pkg):
 for _pkg in _REQUIRED_PACKAGES:
     _ensure_package(_pkg)
 
-try:
-    import tkinter
-except ImportError:
-    print("[bootstrap] tkinter not found; attempting to install tk...")
-    _ensure_package("tk")
+
+def _tkinter_available():
+    """tkinter only works if the C extension _tkinter loads (it links the system Tcl/Tk libs, e.g. libtk8.6.so)."""
+    try:
+        import _tkinter  # noqa: F401
+        import tkinter  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def _exit_with_tk_hint(hint):
+    print()
+    print("[bootstrap] ERROR: tkinter is unavailable, PronoteModder cannot start.")
+    print(f"[bootstrap] Fix it manually with: {hint}")
+    sys.exit(1)
+
+
+def _remove_pypi_dummy_tk():
+    """The PyPI package 'tk' (0.1.0) is an empty placeholder: it does NOT provide tkinter nor libtk8.6.so."""
+    try:
+        from importlib import metadata
+        if metadata.distribution("tk").version == "0.1.0":
+            print("[bootstrap] Removing useless PyPI placeholder package 'tk'...")
+            subprocess.call([sys.executable, "-m", "pip", "uninstall", "-y", "tk"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
+def _linux_tk_setup():
+    """Return (cmd, hint) to install the system Tcl/Tk package on Linux."""
+    if shutil.which("pacman"):
+        return ["pacman", "-S", "--noconfirm", "tk"], "sudo pacman -S tk"
+    if shutil.which("apt") or shutil.which("apt-get"):
+        return ["apt-get", "install", "-y", "python3-tk"], "sudo apt install python3-tk"
+    if shutil.which("dnf"):
+        return ["dnf", "install", "-y", "python3-tkinter"], "sudo dnf install python3-tkinter"
+    if shutil.which("zypper"):
+        return ["zypper", "install", "-y", "python3-tk"], "sudo zypper install python3-tk"
+    if shutil.which("apk"):
+        return ["apk", "add", "tk"], "apk add tk"
+    return None, "install the Tcl/Tk package of your distribution (e.g. sudo pacman -S tk)"
+
+
+if not _tkinter_available():
+    print("[bootstrap] tkinter is not available (system Tcl/Tk libraries are missing).")
+    print("[bootstrap] Note: 'pip install tk' is useless (PyPI placeholder), the fix is a system package.")
+    _remove_pypi_dummy_tk()
+    if sys.platform.startswith("linux"):
+        cmd, hint = _linux_tk_setup()
+        if cmd is None:
+            _exit_with_tk_hint(hint)
+        if os.geteuid() == 0:
+            run_cmd = list(cmd)
+        elif shutil.which("sudo"):
+            run_cmd = ["sudo"] + cmd
+        else:
+            _exit_with_tk_hint(hint)
+        print(f"[bootstrap] Trying system install: {' '.join(run_cmd)}")
+        try:
+            subprocess.check_call(run_cmd)
+        except Exception:
+            _exit_with_tk_hint(hint)
+        if not _tkinter_available():
+            _exit_with_tk_hint(hint)
+    elif sys.platform == "darwin":
+        _exit_with_tk_hint(
+            f"brew install python-tk@{sys.version_info.major}.{sys.version_info.minor} "
+            "(or reinstall Python from python.org with Tcl/Tk)"
+        )
+    else:
+        _exit_with_tk_hint("reinstall Python from python.org and keep 'tcl/tk and IDLE' checked")
+    print("[bootstrap] tkinter is now available.")
 
 import json
-import os
-import subprocess
 import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -568,7 +637,6 @@ def generate_inject_js(theme, opts):
       }}
       var notifSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
       var contactSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
-      var logoutSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
       act.appendChild(makeBtn('', notifSvg, 'Notifications', function () {{ return bc && bc.querySelectorAll('.notifs-conteneur [role="button"], .notifs-conteneur i')[0]; }}));
       act.appendChild(makeBtn('', contactSvg, 'Contact', function () {{ return bc && bc.querySelectorAll('.notifs-conteneur [role="button"], .notifs-conteneur i')[1]; }}));
       act.appendChild(makeBtn('PronoteModder-danger', logoutSvg, 'Disconnect', function () {{ return bc && bc.querySelector('.cta-mobile-conteneur [role="button"], .cta-mobile-conteneur i'); }}));
