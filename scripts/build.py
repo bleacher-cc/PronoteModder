@@ -711,8 +711,6 @@ FEATURES = [
 def _interactive():
     import msvcrt
     # theme selection
-    print("  Choose a theme:")
-    print()
     for i, t in enumerate(THEMES, 1):
         print(f"   {i:2d}) {t['name']}")
     print()
@@ -726,7 +724,6 @@ def _interactive():
     opts = {k: True for k, _ in FEATURES}
     cursor = 0
     while True:
-        os.system("cls")
         print("  Features (Up/Down move, Space toggle, Enter to build):")
         print()
         for i, (k, label) in enumerate(FEATURES):
@@ -746,7 +743,6 @@ def _interactive():
                 cursor = (cursor - 1) % len(FEATURES)
             elif nxt == b"P":
                 cursor = (cursor + 1) % len(FEATURES)
-    os.system("cls")
     return theme, opts
 
 if len(sys.argv) > 1:
