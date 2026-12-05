@@ -939,8 +939,3 @@ subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c
 print("  LAUNCHED")
 print()
 print("  [-] Installation and Launching successful !")
-print()
-try:
-    input("  Press Enter to continue...")
-except (EOFError, KeyboardInterrupt):
-    pass
