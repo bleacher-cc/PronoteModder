@@ -1,16 +1,16 @@
 @echo off
 chcp 65001 >nul <nul
 cls
-echo.
-echo.
-echo [92m    ___                     __        __  ___        __   __
+echo [92m
+echo    ___                     __        __  ___        __   __
 echo   / _ \_______  ___  ___  / /____   /  ^|/  /__  ___/ /__/ /__ ____
 echo  / ___/ __/ _ \/ _ \/ _ \/ __/ -_) / / ^|_/ / _ \/ _  / _  / -_) __/
-echo /_/  /_/  \___/_//_/\___/\__/\__/ /_/  /_/\___/\_,_/\_,_/\__/_/[0m
+echo /_/  /_/  \___/_//_/\___/\__/\__/ /_/  /_/\___/\_,_/\_,_/\__/_/
+echo [0m
 echo.
-echo  Choose a theme:
+echo  Choose a theme v
 echo.
-echo   1) Gray            6) OLED Black
+echo   1) Gray           6) OLED Black
 echo   2) Pink           7) Electric Blue
 echo   3) Blue           8) Red
 echo   4) Green          9) Orange
