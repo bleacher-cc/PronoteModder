@@ -703,16 +703,54 @@ opts = {
     "arrow_labels": True, "kill_telemetry": True,
 }
 
+import threading, time, urllib.request
+
+def _spinner(msg, stop_event):
+    frames = ["|", "/", "-", "\\"]
+    i = 0
+    while not stop_event.is_set():
+        sys.stdout.write(f"\r{msg} {frames[i % len(frames)]}")
+        sys.stdout.flush()
+        time.sleep(0.1)
+        i += 1
+    sys.stdout.write(f"\r{msg} done\n")
+    sys.stdout.flush()
+
+def _download(url, dest):
+    stop = threading.Event()
+    t = threading.Thread(target=_spinner, args=("[*] Downloading...", stop), daemon=True)
+    t.start()
+    urllib.request.urlretrieve(url, dest)
+    stop.set()
+    t.join()
+
 za, apks, java_home = find_tools()
-if not za or not apks:
-    print("ERROR: Android tools not found. Download dependencies from the Releases page.")
-    sys.exit(1)
 src_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
 idx_path = os.path.join(ASSETS_DIR, "index.html")
 ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
+
+if not os.path.isdir(DEPENDENCIES_DIR) or not os.path.exists(os.path.join(DEPENDENCIES_DIR, "bt")):
+    print("[*] Downloading dependencies...")
+    _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/deps.zip",
+              os.path.join(PROJECT_DIR, "deps.zip"))
+    with zipfile.ZipFile(os.path.join(PROJECT_DIR, "deps.zip")) as z:
+        z.extractall(PROJECT_DIR)
+    os.remove(os.path.join(PROJECT_DIR, "deps.zip"))
+
 if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
-    print("ERROR: Missing files in ./assets (rebuilt.apk, index.html, PronoteModder.jks).")
-    print("Download them from the Releases page and place them in the assets/ folder.")
+    print("[*] Downloading assets...")
+    _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/assets.zip",
+              os.path.join(PROJECT_DIR, "assets.zip"))
+    with zipfile.ZipFile(os.path.join(PROJECT_DIR, "assets.zip")) as z:
+        z.extractall(PROJECT_DIR)
+    os.remove(os.path.join(PROJECT_DIR, "assets.zip"))
+
+za, apks, java_home = find_tools()
+if not za or not apks:
+    print("ERROR: Android tools not found.")
+    sys.exit(1)
+if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
+    print("ERROR: Missing files in ./assets")
     sys.exit(1)
 
 os.makedirs(BUILD_DIR, exist_ok=True)
