@@ -607,7 +607,7 @@ def generate_inject_js(theme, opts):
 
   function boot () {{
     try {{ refresh(); }} catch (e) {{ }}
-    try {{ new MutationObserver(scheduleRefresh).observe(document.documentElement, {{ childList: true, subtree: true }}); }} catch (e) {{ }}
+    try {{ setInterval(scheduleRefresh, 500); }} catch (e) {{ }}
   }}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -644,7 +644,7 @@ def build_loader_js(inject_src, bg_color, kill_telemetry):
     var iab = cordova.InAppBrowser;
     if (!iab.open || iab.open.__PronoteModderWrapped) return;
     var orig = iab.open;
-    var wrapped = function () {{
+    var wrapped = function (url) {{
       var ref = orig.apply(this, arguments);
       try {{
         if (ref && ref.addEventListener) {{
@@ -652,7 +652,10 @@ def build_loader_js(inject_src, bg_color, kill_telemetry):
             try {{ ref.insertCSS({{ code: 'html,body{{background-color:{bg_color} !important;background-image:none !important;}}' }}); }} catch (e) {{ }}
           }});
           ref.addEventListener('loadstop', function () {{
-            try {{ ref.executeScript({{ code: INJECT }}); }} catch (e) {{ }}
+            try {{
+              if (/qr|scan|login|code/i.test(url || '')) return;
+              ref.executeScript({{ code: INJECT }});
+            }} catch (e) {{ }}
           }});
         }}
       }} catch (e) {{ }}
