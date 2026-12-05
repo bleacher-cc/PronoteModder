@@ -736,6 +736,8 @@ if not os.path.isdir(DEPENDENCIES_DIR) or not os.path.exists(os.path.join(DEPEND
     with zipfile.ZipFile(os.path.join(PROJECT_DIR, "deps.zip")) as z:
         z.extractall(PROJECT_DIR)
     os.remove(os.path.join(PROJECT_DIR, "deps.zip"))
+else:
+    print("[*] Dependencies already downloaded")
 
 if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
     print("[*] Downloading assets...")
@@ -744,6 +746,8 @@ if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
     with zipfile.ZipFile(os.path.join(PROJECT_DIR, "assets.zip")) as z:
         z.extractall(PROJECT_DIR)
     os.remove(os.path.join(PROJECT_DIR, "assets.zip"))
+else:
+    print("[*] Assets already downloaded")
 
 za, apks, java_home = find_tools()
 if not za or not apks:
@@ -754,8 +758,10 @@ if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
     sys.exit(1)
 
 os.makedirs(BUILD_DIR, exist_ok=True)
+print(f"[*] Injecting theme: {theme['name']}...")
 inject_js = generate_inject_js(theme, opts)
 loader_js = build_loader_js(inject_js, theme["bg"], opts["kill_telemetry"])
+print("[*] Theme injected!")
 
 with open(idx_path, "r", encoding="utf-8") as f:
     idx = f.read()
@@ -787,15 +793,18 @@ with zipfile.ZipFile(src_apk, "r") as zin, zipfile.ZipFile(unsigned, "w") as zou
             zi = zipfile.ZipInfo(name, date_time=(2024, 1, 1, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_DEFLATED
             zout.writestr(zi, data)
+print("[*] Building APK...")
 subprocess.check_call([za, "-f", "-p", "4", unsigned, aligned])
 env = os.environ.copy()
 if java_home:
     env["JAVA_HOME"] = java_home
+print("[*] Signing APK...")
 subprocess.check_call([apks, "sign", "--ks", ks_path, "--ks-key-alias", "PronoteModder",
                       "--ks-pass", "pass:nyxnyx", "--key-pass", "pass:nyxnyx",
                       "--out", signed, aligned], env=env)
 
 print("BUILD OK:", signed)
+print("[*] Installing on phone...")
 out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
 print(out.strip())
 subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
