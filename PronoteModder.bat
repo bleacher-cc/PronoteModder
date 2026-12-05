@@ -20,7 +20,6 @@ echo   7) Electric Blue
 echo   8) Red
 echo   9) Orange
 echo  10) Cyan
-echo   0) Launch GUI
 echo.
 set /p choice="Enter number: "
 
@@ -35,18 +34,13 @@ if "%choice%"=="8" set theme=red
 if "%choice%"=="9" set theme=orange
 if "%choice%"=="10" set theme=cyan
 
-if "%choice%"=="0" (
-    python scripts\pronote_modder.py
-    goto end
-)
-
 if not defined theme (
     echo Invalid choice.
     pause
     goto end
 )
 
-python scripts\build_theme.py %theme%
+python scripts\build.py %theme%
 
 :end
 pause

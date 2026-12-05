@@ -694,213 +694,59 @@ def find_adb():
 
 ADB = find_adb() or "adb"
 
+# --- build logic ---
+theme_id = sys.argv[1] if len(sys.argv) > 1 else "pink"
+theme = next(t for t in THEMES if t["id"] == theme_id)
+opts = {
+    "hide_profile": True, "color_grades": True, "hide_banner": True, "hide_widgets": True,
+    "hide_footer": True, "compact_header": True, "clean_sidebar": True, "fast_anim": True,
+    "arrow_labels": True, "kill_telemetry": True,
+}
 
-class PronoteModderApp(tk.Tk):
-    def __init__(self):
-        super().__init__()
-        self.title("Pronote Modder — Customization & ADB Deployment")
-        self.geometry("760x740")
-        self.configure(bg="#181818")
-        self.resizable(True, True)
+za, apks, java_home = find_tools()
+assert za and apks, "tools not found"
+src_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
+idx_path = os.path.join(ASSETS_DIR, "index.html")
+ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
+assert all(os.path.exists(p) for p in (src_apk, idx_path, ks_path))
 
-        self.selected_theme = tk.StringVar(value=THEMES[0]["id"])
-        self.opts = {
-            "hide_profile": tk.BooleanVar(value=True),
-            "color_grades": tk.BooleanVar(value=True),
-            "hide_banner": tk.BooleanVar(value=True),
-            "hide_widgets": tk.BooleanVar(value=True),
-            "hide_footer": tk.BooleanVar(value=True),
-            "compact_header": tk.BooleanVar(value=True),
-            "clean_sidebar": tk.BooleanVar(value=True),
-            "fast_anim": tk.BooleanVar(value=True),
-            "arrow_labels": tk.BooleanVar(value=True),
-            "kill_telemetry": tk.BooleanVar(value=True),
-        }
+os.makedirs(BUILD_DIR, exist_ok=True)
+inject_js = generate_inject_js(theme, opts)
+loader_js = build_loader_js(inject_js, theme["bg"], opts["kill_telemetry"])
 
-        self._build_ui()
-        self.refresh_adb()
+with open(idx_path, "r", encoding="utf-8") as f:
+    idx = f.read()
+tag = '  <script type="text/javascript" src="js/PronoteModder-mod.js"></script>\n'
+if "js/PronoteModder-mod.js" not in idx:
+    anchor = '  <script type="text/javascript" src="cordova.js"></script>'
+    idx = idx.replace(anchor, tag + anchor, 1) if anchor in idx else idx.replace("<head>", "<head>\n" + tag, 1)
 
-    def _build_ui(self):
-        pad = {"padx": 14, "pady": 6}
+unsigned = os.path.join(BUILD_DIR, "patched-unsigned.apk")
+aligned = os.path.join(BUILD_DIR, "aligned.apk")
+signed = os.path.join(BUILD_DIR, "pronote-custom.apk")
 
-        hdr = tk.Frame(self, bg="#242424", pady=10, padx=14)
-        hdr.pack(fill="x")
-        tk.Label(hdr, text="Pronote Modder", font=("Segoe UI", 16, "bold"), bg="#242424", fg="#f1f1f3").pack(side="left")
-        self.adb_label = tk.Label(hdr, text="ADB: checking...", font=("Segoe UI", 10), bg="#242424", fg="#9a9aa0")
-        self.adb_label.pack(side="right", padx=(0, 8))
-        tk.Button(hdr, text="Refresh ADB", command=self.refresh_adb, bg="#383838", fg="#f1f1f3", relief="flat", padx=10, pady=4).pack(side="right", padx=6)
+new_files = {
+    "assets/www/js/PronoteModder-mod.js": loader_js.encode("utf-8"),
+    "assets/www/index.html": idx.encode("utf-8"),
+}
+with zipfile.ZipFile(src_apk, "r") as zin, zipfile.ZipFile(unsigned, "w") as zout:
+    for item in zin.infolist():
+        data = new_files[item.filename] if item.filename in new_files else zin.read(item.filename)
+        zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
+        zi.compress_type = zipfile.ZIP_DEFLATED if item.compress_type == zipfile.ZIP_DEFLATED else zipfile.ZIP_STORED
+        zi.external_attr = item.external_attr
+        zout.writestr(zi, data)
 
-        body = tk.Frame(self, bg="#181818")
-        body.pack(fill="both", expand=True, **pad)
-        body.columnconfigure(0, weight=1)
-        body.columnconfigure(1, weight=1)
+subprocess.check_call([za, "-f", "-p", "4", unsigned, aligned])
+env = os.environ.copy()
+if java_home:
+    env["JAVA_HOME"] = java_home
+subprocess.check_call([apks, "sign", "--ks", ks_path, "--ks-key-alias", "PronoteModder",
+                      "--ks-pass", "pass:nyxnyx", "--key-pass", "pass:nyxnyx",
+                      "--out", signed, aligned], env=env)
 
-        left = tk.LabelFrame(body, text=" Theme choice ", font=("Segoe UI", 11, "bold"), bg="#1e1e1e", fg="#e4e4e8", padx=10, pady=8)
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, 8), pady=4)
-
-        for t in THEMES:
-            row = tk.Frame(left, bg="#1e1e1e")
-            row.pack(fill="x", pady=3)
-            swatch = tk.Label(row, text="  ", bg=t["header"], width=3, relief="solid", bd=1)
-            swatch.pack(side="left", padx=(2, 8))
-            rb = tk.Radiobutton(
-                row,
-                text=t["name"],
-                variable=self.selected_theme,
-                value=t["id"],
-                bg="#1e1e1e",
-                fg="#e4e4e8",
-                selectcolor="#2c2c2c",
-                activebackground="#1e1e1e",
-                activeforeground="#ffffff",
-                font=("Segoe UI", 10),
-                anchor="w",
-            )
-            rb.pack(side="left", fill="x", expand=True)
-
-        right = tk.LabelFrame(body, text=" Options & Modifications ", font=("Segoe UI", 11, "bold"), bg="#1e1e1e", fg="#e4e4e8", padx=10, pady=8)
-        right.grid(row=0, column=1, sticky="nsew", padx=(8, 0), pady=4)
-
-        labels = [
-            ("hide_profile", "Hide profile photo (neutral silhouette)"),
-            ("color_grades", "Color-coded grades (green / orange / red)"),
-            ("hide_banner", "Hide 'Right to disconnect' banner"),
-            ("hide_widgets", "Hide Pense-bete & 'Upcoming work' / 'View all'"),
-            ("hide_footer", "Hide Index Éducation legal footer"),
-            ("compact_header", "Compact header (52px) + larger Home/Menu icons"),
-            ("clean_sidebar", "Clean sidebar (Notifications, Contact, Disconnect)"),
-            ("fast_anim", "Fast animations (120ms, zero color flash)"),
-            ("arrow_labels", "Replace 'moyenne :' with 'moyenne ->'"),
-            ("kill_telemetry", "Disable Firebase / HMS telemetry"),
-        ]
-        for key, text in labels:
-            cb = tk.Checkbutton(
-                right,
-                text=text,
-                variable=self.opts[key],
-                bg="#1e1e1e",
-                fg="#e4e4e8",
-                selectcolor="#2c2c2c",
-                activebackground="#1e1e1e",
-                activeforeground="#ffffff",
-                font=("Segoe UI", 10),
-                anchor="w",
-            )
-            cb.pack(fill="x", pady=3)
-
-        btns = tk.Frame(self, bg="#181818")
-        btns.pack(fill="x", padx=14, pady=6)
-        self.install_btn = tk.Button(
-            btns,
-            text="Build, Sign & Install on phone (ADB)",
-            command=self.start_install,
-            bg="#2d6cdf",
-            fg="#ffffff",
-            font=("Segoe UI", 11, "bold"),
-            relief="flat",
-            padx=14,
-            pady=8,
-        )
-        self.install_btn.pack(side="left", fill="x", expand=True)
-
-        self.log_box = tk.Text(self, height=9, bg="#121212", fg="#b9bac0", font=("Consolas", 9), relief="flat", padx=8, pady=6)
-        self.log_box.pack(fill="both", expand=False, padx=14, pady=(0, 12))
-
-    def log(self, msg):
-        self.log_box.insert("end", msg + "\n")
-        self.log_box.see("end")
-
-    def refresh_adb(self):
-        try:
-            out = subprocess.check_output([ADB, "devices"], text=True, stderr=subprocess.STDOUT)
-            devs = [l.split()[0] for l in out.splitlines()[1:] if "\tdevice" in l]
-            if devs:
-                self.adb_label.config(text=f"Connected: {devs[0]}", fg="#57c777")
-                self.log(f"[ADB] Device detected: {', '.join(devs)}")
-            else:
-                self.adb_label.config(text="No ADB device", fg="#e06060")
-                self.log("[ADB] No device detected. Check the USB cable and USB debugging.")
-        except Exception as e:
-            self.adb_label.config(text="ADB not found", fg="#e06060")
-            self.log(f"[ADB] Error : {e}")
-
-    def start_install(self):
-        self.install_btn.config(state="disabled")
-        threading.Thread(target=self._run_build_and_install, daemon=True).start()
-
-    def _run_build_and_install(self):
-        try:
-            theme = next(t for t in THEMES if t["id"] == self.selected_theme.get())
-            opts = {k: v.get() for k, v in self.opts.items()}
-            self.after(0, self.log, f"[BUILD] Theme selected : {theme['name']}")
-
-            za, apks, java_home = find_tools()
-            if not za or not apks:
-                raise RuntimeError("Android tools (zipalign / apksigner) not found in ./dependencies (or ./tools).")
-
-            src_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
-            idx_path = os.path.join(ASSETS_DIR, "index.html")
-            ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
-            if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
-                raise RuntimeError("Missing files in ./assets (rebuilt.apk, index.html, PronoteModder.jks).")
-
-            os.makedirs(BUILD_DIR, exist_ok=True)
-            inject_js = generate_inject_js(theme, opts)
-            loader_js = build_loader_js(inject_js, theme["bg"], opts["kill_telemetry"])
-
-            with open(idx_path, "r", encoding="utf-8") as f:
-                idx = f.read()
-            tag = '  <script type="text/javascript" src="js/PronoteModder-mod.js"></script>\n'
-            if "js/PronoteModder-mod.js" not in idx:
-                anchor = '  <script type="text/javascript" src="cordova.js"></script>'
-                idx = idx.replace(anchor, tag + anchor, 1) if anchor in idx else idx.replace("<head>", "<head>\n" + tag, 1)
-
-            unsigned_apk = os.path.join(BUILD_DIR, "patched-unsigned.apk")
-            aligned_apk = os.path.join(BUILD_DIR, "aligned.apk")
-            signed_apk = os.path.join(BUILD_DIR, "pronote-custom.apk")
-
-            new_files = {
-                "assets/www/js/PronoteModder-mod.js": loader_js.encode("utf-8"),
-                "assets/www/index.html": idx.encode("utf-8"),
-            }
-            with zipfile.ZipFile(src_apk, "r") as zin, zipfile.ZipFile(unsigned_apk, "w") as zout:
-                for item in zin.infolist():
-                    data = new_files[item.filename] if item.filename in new_files else zin.read(item.filename)
-                    zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-                    zi.compress_type = zipfile.ZIP_DEFLATED if item.compress_type == zipfile.ZIP_DEFLATED else zipfile.ZIP_STORED
-                    zi.external_attr = item.external_attr
-                    zout.writestr(zi, data)
-
-            self.after(0, self.log, "[BUILD] Zipalign...")
-            subprocess.check_call([za, "-f", "-p", "4", unsigned_apk, aligned_apk])
-
-            self.after(0, self.log, "[BUILD] Signing APK...")
-            env = os.environ.copy()
-            if java_home:
-                env["JAVA_HOME"] = java_home
-            subprocess.check_call([
-                apks, "sign",
-                "--ks", ks_path,
-                "--ks-key-alias", "PronoteModder",
-                "--ks-pass", "pass:nyxnyx",
-                "--key-pass", "pass:nyxnyx",
-                "--out", signed_apk,
-                aligned_apk,
-            ], env=env)
-
-            self.after(0, self.log, "[ADB] Installing on phone (adb install -r)...")
-            out = subprocess.check_output([ADB, "install", "-r", signed_apk], text=True, stderr=subprocess.STDOUT)
-            self.after(0, self.log, f"[ADB] {out.strip()}")
-
-            subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"])
-            self.after(0, self.log, "[OK] Pronote updated and relaunched on phone!")
-        except Exception as e:
-            self.after(0, self.log, f"[ERROR] {e}")
-            self.after(0, messagebox.showerror, "Error", str(e))
-        finally:
-            self.after(0, lambda: self.install_btn.config(state="normal"))
-
-
-if __name__ == "__main__":
-    app = PronoteModderApp()
-    app.mainloop()
+print("BUILD OK:", signed)
+out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
+print(out.strip())
+subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"])
+print("LAUNCHED")
