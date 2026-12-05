@@ -695,13 +695,66 @@ def find_adb():
 ADB = find_adb() or "adb"
 
 # --- build logic ---
-theme_id = sys.argv[1] if len(sys.argv) > 1 else "pink"
-theme = next(t for t in THEMES if t["id"] == theme_id)
-opts = {
-    "hide_profile": True, "color_grades": True, "hide_banner": True, "hide_widgets": True,
-    "hide_footer": True, "compact_header": True, "clean_sidebar": True, "fast_anim": True,
-    "arrow_labels": True, "kill_telemetry": True,
-}
+FEATURES = [
+    ("hide_profile", "Hide profile photo (neutral silhouette)"),
+    ("color_grades", "Color-coded grades (green / orange / red)"),
+    ("hide_banner", "Hide 'Right to disconnect' banner"),
+    ("hide_widgets", "Hide Pense-bete & 'Upcoming work' / 'View all'"),
+    ("hide_footer", "Hide Index Education legal footer"),
+    ("compact_header", "Compact header (52px) + larger Home/Menu icons"),
+    ("clean_sidebar", "Clean sidebar (Notifications, Contact, Disconnect)"),
+    ("fast_anim", "Fast animations (120ms, zero color flash)"),
+    ("arrow_labels", "Replace 'moyenne :' with 'moyenne ->'"),
+    ("kill_telemetry", "Disable Firebase / HMS telemetry"),
+]
+
+def _interactive():
+    import msvcrt
+    # theme selection
+    print("  Choose a theme:")
+    print()
+    for i, t in enumerate(THEMES, 1):
+        print(f"   {i:2d}) {t['name']}")
+    print()
+    while True:
+        c = input("  Enter number: ").strip()
+        if c.isdigit() and 1 <= int(c) <= len(THEMES):
+            theme = THEMES[int(c) - 1]
+            break
+        print("  Invalid choice.")
+    # feature toggles
+    opts = {k: True for k, _ in FEATURES}
+    cursor = 0
+    while True:
+        os.system("cls")
+        print("  Features (Up/Down move, Space toggle, Enter to build):")
+        print()
+        for i, (k, label) in enumerate(FEATURES):
+            mark = "X" if opts[k] else " "
+            ptr = ">" if i == cursor else " "
+            print(f"  {ptr} [{mark}] {label}")
+        print()
+        key = msvcrt.getch()
+        if key == b"\r":
+            break
+        if key == b" ":
+            k = FEATURES[cursor][0]
+            opts[k] = not opts[k]
+        elif key == b"\xe0":
+            nxt = msvcrt.getch()
+            if nxt == b"H":
+                cursor = (cursor - 1) % len(FEATURES)
+            elif nxt == b"P":
+                cursor = (cursor + 1) % len(FEATURES)
+    os.system("cls")
+    return theme, opts
+
+if len(sys.argv) > 1:
+    theme_id = sys.argv[1]
+    theme = next(t for t in THEMES if t["id"] == theme_id)
+    opts = {k: True for k, _ in FEATURES}
+else:
+    theme, opts = _interactive()
 
 import threading, time, urllib.request
 
