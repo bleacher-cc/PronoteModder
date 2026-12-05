@@ -776,10 +776,65 @@ def _download(url, dest):
     stop.set()
     t.join()
 
+def _extract_assets_from_phone():
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    try:
+        out = subprocess.check_output([ADB, "shell", "pm", "path", "com.IndexEducation.Pronote"],
+                                     text=True, stderr=subprocess.STDOUT)
+    except Exception as e:
+        print(f"  [!] pm path failed: {e}")
+        return
+    paths = []
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("package:"):
+            paths.append(line[len("package:"):].strip())
+    base_path = None
+    for p in paths:
+        if p.endswith("base.apk"):
+            base_path = p
+            break
+    if not base_path and paths:
+        base_path = paths[0]
+    if not base_path:
+        print("  [!] No APK found on phone for Pronote.")
+        return
+    local_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
+    print(f"  [*] Pulling {base_path} ...")
+    subprocess.check_call([ADB, "pull", base_path, local_apk])
+    # extract index.html from the pulled apk
+    try:
+        with zipfile.ZipFile(local_apk) as z:
+            if "assets/www/index.html" in z.namelist():
+                data = z.read("assets/www/index.html")
+                with open(os.path.join(ASSETS_DIR, "index.html"), "wb") as f:
+                    f.write(data)
+            # keystore is not in apk; download if missing
+    except Exception as e:
+        print(f"  [!] Failed to extract index.html: {e}")
+
 za, apks, java_home = find_tools()
 src_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
 idx_path = os.path.join(ASSETS_DIR, "index.html")
 ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
+
+# generate keystore if missing
+os.makedirs(ASSETS_DIR, exist_ok=True)
+if not os.path.exists(ks_path):
+    jh = java_home or _find_java_home(None)
+    keytool = None
+    if jh:
+        keytool = os.path.join(jh, "bin", "keytool.exe")
+        if not os.path.exists(keytool):
+            keytool = os.path.join(jh, "bin", "keytool")
+    if keytool and os.path.exists(keytool):
+        print("  [*] Generating keystore...")
+        subprocess.check_call([keytool, "-genkeypair", "-alias", "PronoteModder",
+                              "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
+                              "-keystore", ks_path, "-storepass", "nyxnyx", "-keypass", "nyxnyx",
+                              "-dname", "CN=PronoteModder, OU=Dev, O=PronoteModder, L=NA, ST=NA, C=US"])
+    else:
+        print("  [!] keytool not found; cannot generate keystore.")
 
 if not os.path.isdir(DEPENDENCIES_DIR) or not os.path.exists(os.path.join(DEPENDENCIES_DIR, "bt")):
     print("  [*] Downloading dependencies...")
@@ -792,12 +847,15 @@ else:
     print("  [-] Dependencies already downloaded")
 
 if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
-    print("  [*] Downloading assets...")
-    _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/assets.zip",
-              os.path.join(PROJECT_DIR, "assets.zip"))
-    with zipfile.ZipFile(os.path.join(PROJECT_DIR, "assets.zip")) as z:
-        z.extractall(PROJECT_DIR)
-    os.remove(os.path.join(PROJECT_DIR, "assets.zip"))
+    print("  [*] Extracting APK from phone...")
+    _extract_assets_from_phone()
+    if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
+        print("  [*] Downloading assets...")
+        _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/assets.zip",
+                  os.path.join(PROJECT_DIR, "assets.zip"))
+        with zipfile.ZipFile(os.path.join(PROJECT_DIR, "assets.zip")) as z:
+            z.extractall(PROJECT_DIR)
+        os.remove(os.path.join(PROJECT_DIR, "assets.zip"))
 else:
     print("  [-] Assets already downloaded")
 
@@ -863,8 +921,20 @@ print("  [+] Build successful in -> ", signed)
 print()
 print("  [*] Installing on phone via ADB...")
 print()
-out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
-print(out.strip())
+try:
+    out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
+    print(out.strip())
+except subprocess.CalledProcessError as e:
+    msg = (e.output or "") + (e.stderr or "")
+    print(msg.strip())
+    if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in msg:
+        print("  [!] Signature mismatch: the existing Pronote is signed differently.")
+        print("  [!] Uninstalling the existing app (data will be lost) and reinstalling...")
+        subprocess.call([ADB, "uninstall", "com.IndexEducation.Pronote"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        out = subprocess.check_output([ADB, "install", signed], text=True, stderr=subprocess.STDOUT)
+        print(out.strip())
+    else:
+        raise
 subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 print("  LAUNCHED")
 print()

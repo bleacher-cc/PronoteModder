@@ -1,0 +1,106 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <title>Pronote.NET Mobile</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: https: blob: * 'unsafe-eval'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; media-src *">
+  <meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, width=device-width">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="stylesheet" href="Produit/Css/Divers.css" />
+  <link rel="stylesheet" href="Produit/Css/communMobile.css" />
+  <link rel="stylesheet" href="Produit/Css/pn-theme.css" />
+  <link rel="stylesheet" href="Produit/Css/themeMobile.css" />
+  <link rel="stylesheet" href="Produit/Css/fonts/1/2/fonts.css" />
+  <link rel="stylesheet" href="Produit/Css/ObjetEntete_mobile.css" />
+  <link rel="stylesheet" href="Produit/Css/ObjetFenetre_Mobile.css" />
+  <link rel="stylesheet" href="Produit/Css/IEHtml.Bouton.css" />
+  <link rel="stylesheet" href="Produit/Css/IEHtml.CheckboxRadio.css" />
+  <link rel="stylesheet" href="Produit/Css/IESwitch.css" />
+  <link rel="stylesheet" href="communApp/css/communAppli.css" />  <!-- a mettre apres communMobile.css car il surchage des regles css -->
+
+
+  <script type="text/javascript" src="cordova.js"></script>
+  <script type="text/javascript" src="lib/jquery.min.js"></script>
+  <script type="text/javascript" src="lib/kjua.min.js"></script>
+  <script type="text/javascript" src="lib/es6-promise.auto.min.js"></script>
+  <script type="text/javascript" src="lib/lottie-player.js"></script>
+
+  <script type="text/javascript" src="js/isDebug.js"></script>
+
+  <script type="text/javascript" src="js/ObjetTraductions.js"></script>
+
+  <script type="text/javascript" src="js/enumere/Enumere_EspaceSco.js"></script>
+  <script type="text/javascript" src="communApp/js/enumere/Enumere_Application.js"></script>
+
+  <script type="text/javascript" src="communApp/js/ObjetMoteurProfil.js"></script>
+  <script type="text/javascript" src="communApp/js/InterfaceAide.js"></script>
+  <script type="text/javascript" src="communApp/js/ObjetCommMessage.js"></script>
+  <script type="text/javascript" src="communApp/js/InterfaceProfil.js"></script>
+  <script type="text/javascript" src="communApp/js/UtilitaireHtml.js"></script>
+  <script type="text/javascript" src="communApp/js/InterfaceParametres.js"></script>
+  <script type="text/javascript" src="communApp/js/ObjetApplication.js"></script>
+
+  <script type="text/javascript" src="communApp/produits/ObjetProduit.js"></script>
+  <script type="text/javascript" src="js/produits/ObjetProduitPronote.js"></script>
+
+  <script type="text/javascript" src="communApp/themes/commun/ObjetTheme.js"></script>
+  <script type="text/javascript" src="communApp/themes/pronote/ObjetThemePronote.js"></script>
+  <script type="text/javascript" src="communApp/themes/hyperplanning/ObjetThemeHyperPlanning.js"></script>
+  <script type="text/javascript" src="communApp/themes/edt/ObjetThemeEdt.js"></script>
+
+  <script type="text/javascript" src="communApp/js/main.js"></script>
+  <script type="text/javascript" src="js/MainPN.js"></script>
+</head>
+
+<body class="ThemePronote ApplicationMobileIndex" style="margin:0;padding:0;" onload="document.addEventListener('deviceready', start, true);">
+
+   <div id="idPageApp" class="full-height flex-contain cols bg-fond-pronote">
+     <div id="idContent" class="fluid-bloc full-height"></div>
+  </div>
+
+
+  <div id="idPopup" class="zone-fenetre" style="display: none; z-index: 1000;">
+    <div class="ObjetFenetre_Mobile" role="dialog" aria-modal="true">
+      <div class="ofm-design">
+        <header>
+          <div class="Fenetre_Titre">
+            <h1 class="ie-titre" tabindex="-1"></h1>
+          </div>
+          <div class="btnFermeture">
+            <div>
+              <i id="idBtnFermerPopup" onclick="GApplication.fermerPopup()" role="button" tabindex="0" class="icon_fermeture_widget btnImage" ></i>
+            </div>
+          </div>
+        </header>
+        <section class="content">
+          <div class="wrapper-contenu">
+            <div class="Fenetre_Contenu">
+            </div>
+          </div>
+        </section>
+        <footer class="sticky">
+        </footer>
+      </div>
+    </div>
+    <div class="ObjetFenetre_Mobile-overlay" style="opacity: 1;"></div>
+  </div>
+
+  <div id="idPreloader" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;z-index:10000;">
+    <div style="position:absolute;top:0;left:0;width:100%;height:100%;background-color: rgba(0,0,0,0.3);"></div>
+    <div class="fenetre-preloader" role="dialog">
+      <div class="flex-contain cols flex-gap full-width">
+        <div class="flex-contain justify-center" id="idCtnLottiePlayer"></div>
+        <p id="idPreloaderText" style="overflow:hidden;width:100%;text-align:center;" tabindex="-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="idEcranChargement" class="ecran-chargement pattern-chargement" role="dialog"></div>
+  <div id="fenetreFullScreen" class="fullScreen"></div>
+  <div id="fenetreCombo"></div>
+
+</body>
+
+</html>
