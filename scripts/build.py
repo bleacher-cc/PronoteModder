@@ -842,6 +842,27 @@ if not os.path.exists(ks_path):
     else:
         print("  [!] keytool not found; cannot generate keystore.")
 
+def _apktool_rebuild(src, out):
+    """Decompile, inject capture.xml layout, recompile."""
+    import shutil
+    decoded = os.path.join(BUILD_DIR, "decoded")
+    if os.path.exists(decoded):
+        shutil.rmtree(decoded, ignore_errors=True)
+    apktool = os.path.join(DEPENDENCIES_DIR, "apktool.jar")
+    jh = java_home or _find_java_home(None)
+    java = os.path.join(jh, "bin", "java.exe") if jh else "java"
+    # decompile
+    subprocess.check_call([java, "-jar", apktool, "d", src, "-o", decoded, "-f"])
+    # inject layout
+    layout_dir = os.path.join(decoded, "res", "layout")
+    os.makedirs(layout_dir, exist_ok=True)
+    capture_src = os.path.join(BASE_DIR, "capture.xml")
+    if os.path.exists(capture_src):
+        shutil.copyfile(capture_src, os.path.join(layout_dir, "capture.xml"))
+    # recompile
+    subprocess.check_call([java, "-jar", apktool, "b", decoded, "-o", out, "-f"])
+    return out
+
 if not os.path.isdir(DEPENDENCIES_DIR) or not os.path.exists(os.path.join(DEPENDENCIES_DIR, "bt")):
     print("  [*] Downloading dependencies...")
     _download("https://github.com/bleacher-cc/PronoteModder/releases/latest/download/deps.zip",
@@ -874,6 +895,19 @@ if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
     sys.exit(1)
 
 os.makedirs(BUILD_DIR, exist_ok=True)
+# rebuild with apktool to inject missing capture.xml layout
+rebuilt_fixed = os.path.join(BUILD_DIR, "rebuilt-fixed.apk")
+try:
+    print("  [*] Rebuilding APK with apktool (inject capture.xml)...")
+    _apktool_rebuild(src_apk, rebuilt_fixed)
+    src_apk = rebuilt_fixed
+    with zipfile.ZipFile(src_apk) as z:
+        if "assets/www/index.html" in z.namelist():
+            with open(idx_path, "wb") as f:
+                f.write(z.read("assets/www/index.html"))
+    print("  [-] APK rebuilt")
+except Exception as e:
+    print(f"  [!] apktool rebuild failed: {e}; using original apk")
 print(f"  [*] Injecting theme -> {theme['name']}...")
 inject_js = generate_inject_js(theme, opts)
 loader_js = build_loader_js(inject_js, theme["bg"], opts["kill_telemetry"])
