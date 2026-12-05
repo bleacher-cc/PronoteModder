@@ -1,14 +1,7 @@
-#!/usr/bin/env python3
-"""
-PronoteModder - Interface graphique pour personnaliser et installer Pronote Mobile via ADB.
-Aucune dépendance externe requise (utilise uniquement la bibliothèque standard Python + tkinter).
-"""
-
 import subprocess
 import sys
 
-# --- Auto-install missing Python libraries ---
-_REQUIRED_PACKAGES = []  # add package names here if needed
+_REQUIRED_PACKAGES = []
 
 def _ensure_package(pkg):
     try:
@@ -48,7 +41,7 @@ THEMES = [
         "header": "#383838",
         "sidebar": "#1c1c1c",
         "accent": "#9a9aa0",
-        "tint": None,  # pure grayscale
+        "tint": None,
     },
     {
         "id": "oled",
@@ -160,7 +153,6 @@ def _candidate_sdk_roots():
 
 def find_tools():
     """Locate Android build tools (zipalign, apksigner, java) across dependencies, SDKs and PATH."""
-    # 1) Prefer bundled dependencies (bt/android-15 layout)
     for root in (DEPENDENCIES_DIR, os.path.join(BASE_DIR, "tools")):
         za = os.path.join(root, "bt", "android-15", "zipalign.exe")
         apks = os.path.join(root, "bt", "android-15", "apksigner.bat")
@@ -169,7 +161,6 @@ def find_tools():
             java_home = _find_java_home(jre_dir)
             return za, apks, java_home
 
-    # 2) Standard Android SDK layout: build-tools/<version>/
     for root in _candidate_sdk_roots():
         bt_dir = os.path.join(root, "build-tools")
         if not os.path.isdir(bt_dir):
@@ -185,7 +176,6 @@ def find_tools():
                 java_home = _find_java_home(None)
                 return za, apks, java_home
 
-    # 3) PATH fallback
     za = _which("zipalign.exe") or _which("zipalign")
     apks = _which("apksigner.bat") or _which("apksigner")
     if za and apks:
@@ -207,18 +197,15 @@ def _find_java_home(preferred_dir=None):
             p = os.path.join(preferred_dir, d)
             if os.path.isdir(p) and os.path.exists(os.path.join(p, "bin", "java.exe")):
                 return p
-    # JAVA_HOME
     jh = os.environ.get("JAVA_HOME")
     if jh and os.path.exists(os.path.join(jh, "bin", "java.exe")):
         return jh
-    # dependencies/jre
     jre_dir = os.path.join(DEPENDENCIES_DIR, "jre")
     if os.path.isdir(jre_dir):
         for d in sorted(os.listdir(jre_dir), reverse=True):
             p = os.path.join(jre_dir, d)
             if os.path.isdir(p) and os.path.exists(os.path.join(p, "bin", "java.exe")):
                 return p
-    # PATH
     java = _which("java.exe") or _which("java")
     if java:
         return os.path.dirname(os.path.dirname(java))
@@ -735,7 +722,6 @@ class PronoteModderApp(tk.Tk):
     def _build_ui(self):
         pad = {"padx": 14, "pady": 6}
 
-        # Header
         hdr = tk.Frame(self, bg="#242424", pady=10, padx=14)
         hdr.pack(fill="x")
         tk.Label(hdr, text="Pronote Modder", font=("Segoe UI", 16, "bold"), bg="#242424", fg="#f1f1f3").pack(side="left")
@@ -748,7 +734,6 @@ class PronoteModderApp(tk.Tk):
         body.columnconfigure(0, weight=1)
         body.columnconfigure(1, weight=1)
 
-        # Left column: Themes
         left = tk.LabelFrame(body, text=" Theme choice ", font=("Segoe UI", 11, "bold"), bg="#1e1e1e", fg="#e4e4e8", padx=10, pady=8)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 8), pady=4)
 
@@ -772,7 +757,6 @@ class PronoteModderApp(tk.Tk):
             )
             rb.pack(side="left", fill="x", expand=True)
 
-        # Right column: Checkboxes
         right = tk.LabelFrame(body, text=" Options & Modifications ", font=("Segoe UI", 11, "bold"), bg="#1e1e1e", fg="#e4e4e8", padx=10, pady=8)
         right.grid(row=0, column=1, sticky="nsew", padx=(8, 0), pady=4)
 
@@ -803,7 +787,6 @@ class PronoteModderApp(tk.Tk):
             )
             cb.pack(fill="x", pady=3)
 
-        # Action buttons
         btns = tk.Frame(self, bg="#181818")
         btns.pack(fill="x", padx=14, pady=6)
         self.install_btn = tk.Button(
@@ -819,7 +802,6 @@ class PronoteModderApp(tk.Tk):
         )
         self.install_btn.pack(side="left", fill="x", expand=True)
 
-        # Log console
         self.log_box = tk.Text(self, height=9, bg="#121212", fg="#b9bac0", font=("Consolas", 9), relief="flat", padx=8, pady=6)
         self.log_box.pack(fill="both", expand=False, padx=14, pady=(0, 12))
 
