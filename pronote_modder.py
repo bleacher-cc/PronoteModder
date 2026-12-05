@@ -4,6 +4,28 @@ PronoteModder - Interface graphique pour personnaliser et installer Pronote Mobi
 Aucune dépendance externe requise (utilise uniquement la bibliothèque standard Python + tkinter).
 """
 
+import subprocess
+import sys
+
+# --- Auto-install missing Python libraries ---
+_REQUIRED_PACKAGES = []  # add package names here if needed
+
+def _ensure_package(pkg):
+    try:
+        __import__(pkg)
+    except ImportError:
+        print(f"[bootstrap] Installing missing package: {pkg}")
+        subprocess.check_call([sys.executable, "-m", "pip", "install", pkg])
+
+for _pkg in _REQUIRED_PACKAGES:
+    _ensure_package(_pkg)
+
+try:
+    import tkinter
+except ImportError:
+    print("[bootstrap] tkinter not found; attempting to install tk...")
+    _ensure_package("tk")
+
 import json
 import os
 import subprocess
