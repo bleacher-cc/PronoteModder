@@ -637,6 +637,7 @@ def generate_inject_js(theme, opts):
       }}
       var notifSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
       var contactSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+      var logoutSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
       act.appendChild(makeBtn('', notifSvg, 'Notifications', function () {{ return bc && bc.querySelectorAll('.notifs-conteneur [role="button"], .notifs-conteneur i')[0]; }}));
       act.appendChild(makeBtn('', contactSvg, 'Contact', function () {{ return bc && bc.querySelectorAll('.notifs-conteneur [role="button"], .notifs-conteneur i')[1]; }}));
       act.appendChild(makeBtn('PronoteModder-danger', logoutSvg, 'Disconnect', function () {{ return bc && bc.querySelector('.cta-mobile-conteneur [role="button"], .cta-mobile-conteneur i'); }}));
