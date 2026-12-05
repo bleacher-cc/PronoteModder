@@ -1,5 +1,5 @@
 @echo off
-chcp 65001 >nul
+chcp 65001 >nul <nul
 color 0A
 cls
 echo    ___                     __        __  ___        __   __
