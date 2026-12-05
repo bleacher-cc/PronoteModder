@@ -715,7 +715,7 @@ def _interactive():
         print(f"   {i:2d}) {t['name']}")
     print()
     while True:
-        c = input("  Enter number: ").strip()
+        c = input("  [?] Enter a number -> ").strip()
         if c.isdigit() and 1 <= int(c) <= len(THEMES):
             theme = THEMES[int(c) - 1]
             break
