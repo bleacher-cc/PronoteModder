@@ -1,20 +1,25 @@
-# ![Pronote Modder](preview/icon.png) Pronote Modder
+# <img src="preview/icon.png" width="28" style="vertical-align:middle;margin-right:6px;"> Pronote Modder
 
 Customize and deploy **Pronote Mobile** (Android) with a modern dark theme, in one click.
 
 ## Preview
 
-| Before | After (Gray) |
-| :---: | :---: |
-| ![Before](preview/before.png) | ![After](preview/after.png) |
+<p align="center">
+  <img src="preview/before.png" width="45%" alt="Before">
+  <img src="preview/after.png" width="45%" alt="After (Gray)">
+</p>
 
-| Gray | Pink | Blue | Green | Purple |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Gray](preview/gray_home.png) | ![Pink](preview/pink_home.png) | ![Blue](preview/blue_home.png) | ![Green](preview/green_home.png) | ![Purple](preview/purple_home.png) |
+<p align="center">
+  <img src="preview/gray_home.png" width="18%" alt="Gray">
+  <img src="preview/pink_home.png" width="18%" alt="Pink">
+  <img src="preview/blue_home.png" width="18%" alt="Blue">
+  <img src="preview/green_home.png" width="18%" alt="Green">
+  <img src="preview/purple_home.png" width="18%" alt="Purple">
+</p>
 
 ## Download
 
-**➡️ [Download the latest release](https://github.com/elpatrick-cc/PronoteModder/releases/latest)**
+**➡️ [Download the latest release](https://github.com/bleacher-cc/PronoteModder/releases/latest)**
 
 The release contains the pre-built tools, base APK and keystore. Extract them into the project folder and you're ready to go.
 
