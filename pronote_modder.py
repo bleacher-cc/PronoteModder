@@ -20,7 +20,7 @@ DEPENDENCIES_DIR = os.path.join(BASE_DIR, "dependencies")
 THEMES = [
     {
         "id": "gray",
-        "name": "Gris Neutre (Graphite)",
+        "name": "Gray Neutral (Graphite)",
         "bg": "#181818",
         "surface": "#222222",
         "header": "#383838",
@@ -30,7 +30,7 @@ THEMES = [
     },
     {
         "id": "oled",
-        "name": "Noir OLED Pur",
+        "name": "Pure OLED Black",
         "bg": "#000000",
         "surface": "#121212",
         "header": "#1c1c1c",
@@ -40,7 +40,7 @@ THEMES = [
     },
     {
         "id": "blue",
-        "name": "Bleu Nuit (Océan)",
+        "name": "Ocean Blue",
         "bg": "#0f1724",
         "surface": "#162235",
         "header": "#1e3352",
@@ -50,7 +50,7 @@ THEMES = [
     },
     {
         "id": "electric_blue",
-        "name": "Bleu Électrique",
+        "name": "Electric Blue",
         "bg": "#0e1525",
         "surface": "#162038",
         "header": "#1d4ed8",
@@ -60,7 +60,7 @@ THEMES = [
     },
     {
         "id": "pink",
-        "name": "Rose Pastel / Néon",
+        "name": "Pastel Pink / Neon",
         "bg": "#1d131a",
         "surface": "#281924",
         "header": "#4a2038",
@@ -70,7 +70,7 @@ THEMES = [
     },
     {
         "id": "green",
-        "name": "Vert Émeraude",
+        "name": "Emerald Green",
         "bg": "#0f1b16",
         "surface": "#15261f",
         "header": "#1b4332",
@@ -80,7 +80,7 @@ THEMES = [
     },
     {
         "id": "purple",
-        "name": "Violet Améthyste",
+        "name": "Amethyst Purple",
         "bg": "#181322",
         "surface": "#221b30",
         "header": "#3b255e",
@@ -90,7 +90,7 @@ THEMES = [
     },
     {
         "id": "red",
-        "name": "Rouge Crimson",
+        "name": "Crimson Red",
         "bg": "#1d1214",
         "surface": "#28181b",
         "header": "#4c1d24",
@@ -100,7 +100,7 @@ THEMES = [
     },
     {
         "id": "orange",
-        "name": "Orange Ambre",
+        "name": "Amber Orange",
         "bg": "#1c1510",
         "surface": "#271d16",
         "header": "#4a2c16",
@@ -110,7 +110,7 @@ THEMES = [
     },
     {
         "id": "cyan",
-        "name": "Cyan / Menthe",
+        "name": "Cyan / Mint",
         "bg": "#0f1c1e",
         "surface": "#15272a",
         "header": "#164e54",
@@ -688,7 +688,7 @@ ADB = find_adb() or "adb"
 class PronoteModderApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("PronoteModder — Personnalisation & Déploiement ADB")
+        self.title("PronoteModder — Customization & ADB Deployment")
         self.geometry("760x740")
         self.configure(bg="#181818")
         self.resizable(True, True)
@@ -717,9 +717,9 @@ class PronoteModderApp(tk.Tk):
         hdr = tk.Frame(self, bg="#242424", pady=10, padx=14)
         hdr.pack(fill="x")
         tk.Label(hdr, text="PronoteModder", font=("Segoe UI", 16, "bold"), bg="#242424", fg="#f1f1f3").pack(side="left")
-        self.adb_label = tk.Label(hdr, text="ADB : vérification...", font=("Segoe UI", 10), bg="#242424", fg="#9a9aa0")
+        self.adb_label = tk.Label(hdr, text="ADB: checking...", font=("Segoe UI", 10), bg="#242424", fg="#9a9aa0")
         self.adb_label.pack(side="right", padx=(0, 8))
-        tk.Button(hdr, text="Rafraîchir ADB", command=self.refresh_adb, bg="#383838", fg="#f1f1f3", relief="flat", padx=10, pady=4).pack(side="right", padx=6)
+        tk.Button(hdr, text="Refresh ADB", command=self.refresh_adb, bg="#383838", fg="#f1f1f3", relief="flat", padx=10, pady=4).pack(side="right", padx=6)
 
         body = tk.Frame(self, bg="#181818")
         body.pack(fill="both", expand=True, **pad)
@@ -727,7 +727,7 @@ class PronoteModderApp(tk.Tk):
         body.columnconfigure(1, weight=1)
 
         # Left column: Themes
-        left = tk.LabelFrame(body, text=" Choix du thème ", font=("Segoe UI", 11, "bold"), bg="#1e1e1e", fg="#e4e4e8", padx=10, pady=8)
+        left = tk.LabelFrame(body, text=" Theme choice ", font=("Segoe UI", 11, "bold"), bg="#1e1e1e", fg="#e4e4e8", padx=10, pady=8)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 8), pady=4)
 
         for t in THEMES:
@@ -755,16 +755,16 @@ class PronoteModderApp(tk.Tk):
         right.grid(row=0, column=1, sticky="nsew", padx=(8, 0), pady=4)
 
         labels = [
-            ("hide_profile", "Cacher la photo de profil (silhouette neutre)"),
-            ("color_grades", "Mettre les notes en couleur (vert / orange / rouge)"),
-            ("hide_banner", "Masquer la bannière 'Droit à la déconnexion'"),
-            ("hide_widgets", "Masquer Pense-bête & 'Travail à faire' / 'Voir tout'"),
-            ("hide_footer", "Masquer le footer légal Index Éducation"),
-            ("compact_header", "Header compact (52px) + icônes Home/Menu agrandies"),
-            ("clean_sidebar", "Sidebar épurée (Notifications, Contact, Disconnect)"),
-            ("fast_anim", "Animations rapides (120ms, zéro flash de couleur)"),
-            ("arrow_labels", "Remplacer 'moyenne :' par 'moyenne ->'"),
-            ("kill_telemetry", "Désactiver la télémétrie Firebase / HMS"),
+            ("hide_profile", "Hide profile photo (neutral silhouette)"),
+            ("color_grades", "Color-coded grades (green / orange / red)"),
+            ("hide_banner", "Hide 'Right to disconnect' banner"),
+            ("hide_widgets", "Hide Pense-bete & 'Upcoming work' / 'View all'"),
+            ("hide_footer", "Hide Index Éducation legal footer"),
+            ("compact_header", "Compact header (52px) + larger Home/Menu icons"),
+            ("clean_sidebar", "Clean sidebar (Notifications, Contact, Disconnect)"),
+            ("fast_anim", "Fast animations (120ms, zero color flash)"),
+            ("arrow_labels", "Replace 'moyenne :' with 'moyenne ->'"),
+            ("kill_telemetry", "Disable Firebase / HMS telemetry"),
         ]
         for key, text in labels:
             cb = tk.Checkbutton(
@@ -786,7 +786,7 @@ class PronoteModderApp(tk.Tk):
         btns.pack(fill="x", padx=14, pady=6)
         self.install_btn = tk.Button(
             btns,
-            text="Compiler, Signer & Installer sur le téléphone (ADB)",
+            text="Build, Sign & Install on phone (ADB)",
             command=self.start_install,
             bg="#2d6cdf",
             fg="#ffffff",
@@ -810,14 +810,14 @@ class PronoteModderApp(tk.Tk):
             out = subprocess.check_output([ADB, "devices"], text=True, stderr=subprocess.STDOUT)
             devs = [l.split()[0] for l in out.splitlines()[1:] if "\tdevice" in l]
             if devs:
-                self.adb_label.config(text=f"Connecté : {devs[0]}", fg="#57c777")
-                self.log(f"[ADB] Téléphone détecté : {', '.join(devs)}")
+                self.adb_label.config(text=f"Connected: {devs[0]}", fg="#57c777")
+                self.log(f"[ADB] Device detected: {', '.join(devs)}")
             else:
-                self.adb_label.config(text="Aucun téléphone ADB", fg="#e06060")
-                self.log("[ADB] Aucun appareil détecté. Vérifie le câble USB et le débogage USB.")
+                self.adb_label.config(text="No ADB device", fg="#e06060")
+                self.log("[ADB] No device detected. Check the USB cable and USB debugging.")
         except Exception as e:
-            self.adb_label.config(text="ADB introuvable", fg="#e06060")
-            self.log(f"[ADB] Erreur : {e}")
+            self.adb_label.config(text="ADB not found", fg="#e06060")
+            self.log(f"[ADB] Error : {e}")
 
     def start_install(self):
         self.install_btn.config(state="disabled")
@@ -827,17 +827,17 @@ class PronoteModderApp(tk.Tk):
         try:
             theme = next(t for t in THEMES if t["id"] == self.selected_theme.get())
             opts = {k: v.get() for k, v in self.opts.items()}
-            self.after(0, self.log, f"[BUILD] Thème sélectionné : {theme['name']}")
+            self.after(0, self.log, f"[BUILD] Theme selected : {theme['name']}")
 
             za, apks, java_home = find_tools()
             if not za or not apks:
-                raise RuntimeError("Outils Android (zipalign / apksigner) introuvables dans ./dependencies (ou ./tools).")
+                raise RuntimeError("Android tools (zipalign / apksigner) not found in ./dependencies (or ./tools).")
 
             src_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
             idx_path = os.path.join(ASSETS_DIR, "index.html")
             ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
             if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
-                raise RuntimeError("Fichiers manquants dans ./assets (rebuilt.apk, index.html, PronoteModder.jks).")
+                raise RuntimeError("Missing files in ./assets (rebuilt.apk, index.html, PronoteModder.jks).")
 
             os.makedirs(BUILD_DIR, exist_ok=True)
             inject_js = generate_inject_js(theme, opts)
@@ -869,7 +869,7 @@ class PronoteModderApp(tk.Tk):
             self.after(0, self.log, "[BUILD] Zipalign...")
             subprocess.check_call([za, "-f", "-p", "4", unsigned_apk, aligned_apk])
 
-            self.after(0, self.log, "[BUILD] Signature APK...")
+            self.after(0, self.log, "[BUILD] Signing APK...")
             env = os.environ.copy()
             if java_home:
                 env["JAVA_HOME"] = java_home
@@ -883,15 +883,15 @@ class PronoteModderApp(tk.Tk):
                 aligned_apk,
             ], env=env)
 
-            self.after(0, self.log, "[ADB] Installation sur le téléphone (adb install -r)...")
+            self.after(0, self.log, "[ADB] Installing on phone (adb install -r)...")
             out = subprocess.check_output([ADB, "install", "-r", signed_apk], text=True, stderr=subprocess.STDOUT)
             self.after(0, self.log, f"[ADB] {out.strip()}")
 
             subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"])
-            self.after(0, self.log, "[OK] Pronote mis à jour et relancé sur le téléphone !")
+            self.after(0, self.log, "[OK] Pronote updated and relaunched on phone!")
         except Exception as e:
-            self.after(0, self.log, f"[ERREUR] {e}")
-            self.after(0, messagebox.showerror, "Erreur", str(e))
+            self.after(0, self.log, f"[ERROR] {e}")
+            self.after(0, messagebox.showerror, "Error", str(e))
         finally:
             self.after(0, lambda: self.install_btn.config(state="normal"))
 

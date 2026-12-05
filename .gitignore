@@ -1,6 +1,10 @@
 # Build artifacts
 build/
 
+# Dependencies & assets (download from Releases)
+dependencies/
+assets/
+
 # Python cache
 __pycache__/
 *.pyc
