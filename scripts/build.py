@@ -1,5 +1,8 @@
 import subprocess
 import sys
+import signal
+
+signal.signal(signal.SIGINT, lambda s, f: sys.exit(0))
 
 _REQUIRED_PACKAGES = []
 
