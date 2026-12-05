@@ -704,11 +704,16 @@ opts = {
 }
 
 za, apks, java_home = find_tools()
-assert za and apks, "tools not found"
+if not za or not apks:
+    print("ERROR: Android tools not found. Download dependencies from the Releases page.")
+    sys.exit(1)
 src_apk = os.path.join(ASSETS_DIR, "rebuilt.apk")
 idx_path = os.path.join(ASSETS_DIR, "index.html")
 ks_path = os.path.join(ASSETS_DIR, "PronoteModder.jks")
-assert all(os.path.exists(p) for p in (src_apk, idx_path, ks_path))
+if not all(os.path.exists(p) for p in (src_apk, idx_path, ks_path)):
+    print("ERROR: Missing files in ./assets (rebuilt.apk, index.html, PronoteModder.jks).")
+    print("Download them from the Releases page and place them in the assets/ folder.")
+    sys.exit(1)
 
 os.makedirs(BUILD_DIR, exist_ok=True)
 inject_js = generate_inject_js(theme, opts)

@@ -1,27 +1,20 @@
 @echo off
 chcp 65001 >nul <nul
-color 0A
 cls
-echo    ___                     __        __  ___        __   __
+echo [92m    ___                     __        __  ___        __   __
 echo   / _ \_______  ___  ___  / /____   /  ^|/  /__  ___/ /__/ /__ ____
 echo  / ___/ __/ _ \/ _ \/ _ \/ __/ -_) / / ^|_/ / _ \/ _  / _  / -_) __/
-echo /_/  /_/  \___/_//_/\___/\__/\__/ /_/  /_/\___/\_,_/\_,_/\__/_/
-echo.
-echo  Pronote Modder - Build a theme
+echo /_/  /_/  \___/_//_/\___/\__/\__/ /_/  /_/\___/\_,_/\_,_/\__/_/[0m
 echo.
 echo  Choose a theme:
-echo   1) Gray
-echo   2) Pink
-echo   3) Blue
-echo   4) Green
-echo   5) Purple
-echo   6) OLED Black
-echo   7) Electric Blue
-echo   8) Red
-echo   9) Orange
-echo  10) Cyan
 echo.
-set /p choice="Enter number: "
+echo   1) Gray            6) OLED Black
+echo   2) Pink           7) Electric Blue
+echo   3) Blue           8) Red
+echo   4) Green          9) Orange
+echo   5) Purple        10) Cyan
+echo.
+set /p choice="[?] Enter a number -> "
 
 if "%choice%"=="1" set theme=gray
 if "%choice%"=="2" set theme=pink
