@@ -39,11 +39,7 @@ The release contains the pre-built tools, base APK and keystore. Extract them in
 
 ## Usage
 
-Double-click `PronoteModder.bat` (green theme menu + build), or run directly:
-
-```powershell
-python scripts\build.py green
-```
+Double-click `PronoteModder.bat` (green theme menu + build).
 
 1. Connect your phone via USB (debugging authorized).
 2. Check the green "Connected" status (refresh ADB if needed).
