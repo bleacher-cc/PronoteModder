@@ -22,14 +22,14 @@ The release contains the pre-built tools, base APK and keystore. Extract them in
 
 ## Features
 
-- ▸ 10 color themes (Gray, OLED Black, Blue, Electric Blue, Pink, Green, Purple, Red, Orange, Cyan)
-- ▸ Hide profile photo (neutral silhouette)
-- ▸ Color-coded grades (green / orange / red)
-- ▸ Hide banners, widgets, footer
-- ▸ Compact 52px header with larger icons
-- ▸ Clean sidebar (Notifications, Contact, Disconnect)
-- ▸ Fast 120ms animations (zero color flash)
-- ▸ Disable Firebase / HMS telemetry
+- 10 color themes (Gray, OLED Black, Blue, Electric Blue, Pink, Green, Purple, Red, Orange, Cyan)
+- Hide profile photo (neutral silhouette)
+- Color-coded grades (green / orange / red)
+- Hide banners, widgets, footer
+- Compact 52px header with larger icons
+- Clean sidebar (Notifications, Contact, Disconnect)
+- Fast 120ms animations (zero color flash)
+- Disable Firebase / HMS telemetry
 
 ## Requirements
 
