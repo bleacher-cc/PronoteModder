@@ -28,9 +28,10 @@ from tkinter import ttk, messagebox
 import zipfile
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ASSETS_DIR = os.path.join(BASE_DIR, "assets")
-BUILD_DIR = os.path.join(BASE_DIR, "build")
-DEPENDENCIES_DIR = os.path.join(BASE_DIR, "dependencies")
+PROJECT_DIR = os.path.dirname(BASE_DIR)
+ASSETS_DIR = os.path.join(PROJECT_DIR, "assets")
+BUILD_DIR = os.path.join(PROJECT_DIR, "build")
+DEPENDENCIES_DIR = os.path.join(PROJECT_DIR, "dependencies")
 
 THEMES = [
     {
