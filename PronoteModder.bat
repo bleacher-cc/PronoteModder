@@ -1,12 +1,7 @@
 @echo off
 chcp 65001 >nul <nul
 cls
-echo [92m
-echo  _____                 _          _____       _   _
-echo ^|  _  ^|___ ___ ___ ___^| ^|_ ___   ^|     ^|___ _^| ^|_^| ^|___ ___
-echo ^|   __^|  _^| . ^|   ^| . ^|  _^| -_^|  ^| ^| ^| ^| . ^| . ^| . ^| -_^|  _^|
-echo ^|__^|  ^|_^| ^|___^|_^|_^|___^|_^| ^|___^|  ^|_^|_^|_^|___^|___^|___^|___^|_^|
-echo [0m
+powershell -NoProfile -Command "Get-Content 'scripts\banner.txt' | ForEach-Object { Write-Host $_ -ForegroundColor Green }"
 echo.
 echo  Choose a theme v
 echo.
