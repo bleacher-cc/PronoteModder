@@ -1,8 +1,6 @@
-# PronoteModder
+# ![Pronote Modder](preview/icon.png) Pronote Modder
 
 Customize and deploy **Pronote Mobile** (Android) with a modern dark theme, in one click.
-
-![Preview](preview/gray_home.png)
 
 ## Preview
 
@@ -48,11 +46,6 @@ python pronote_modder.py
 3. Pick a theme and toggle the options.
 4. Click **Build, Sign & Install via ADB**.
 
-## Compatibility
-
-- Host: Windows (Python 3). Tools are auto-detected (bundled, Android SDK, PATH).
-- Target: Android 5.0+ (the base APK defines `minSdk`; the patch doesn't change it).
-
 ## License
 
-MIT
+See [LICENSE](LICENSE) (GPL-3.0). Personal use and pull requests are welcome.

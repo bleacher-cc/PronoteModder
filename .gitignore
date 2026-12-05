@@ -1,8 +1,7 @@
 # Build artifacts
 build/
 
-# Dependencies & assets (download from Releases)
-dependencies/
+# Assets (download from Releases)
 assets/
 
 # Python cache
@@ -12,4 +11,5 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
 *.zip

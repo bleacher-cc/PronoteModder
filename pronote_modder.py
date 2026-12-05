@@ -688,7 +688,7 @@ ADB = find_adb() or "adb"
 class PronoteModderApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("PronoteModder — Customization & ADB Deployment")
+        self.title("Pronote Modder — Customization & ADB Deployment")
         self.geometry("760x740")
         self.configure(bg="#181818")
         self.resizable(True, True)
@@ -716,7 +716,7 @@ class PronoteModderApp(tk.Tk):
         # Header
         hdr = tk.Frame(self, bg="#242424", pady=10, padx=14)
         hdr.pack(fill="x")
-        tk.Label(hdr, text="PronoteModder", font=("Segoe UI", 16, "bold"), bg="#242424", fg="#f1f1f3").pack(side="left")
+        tk.Label(hdr, text="Pronote Modder", font=("Segoe UI", 16, "bold"), bg="#242424", fg="#f1f1f3").pack(side="left")
         self.adb_label = tk.Label(hdr, text="ADB: checking...", font=("Segoe UI", 10), bg="#242424", fg="#9a9aa0")
         self.adb_label.pack(side="right", padx=(0, 8))
         tk.Button(hdr, text="Refresh ADB", command=self.refresh_adb, bg="#383838", fg="#f1f1f3", relief="flat", padx=10, pady=4).pack(side="right", padx=6)
