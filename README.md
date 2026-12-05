@@ -39,8 +39,10 @@ The release contains the pre-built tools, base APK and keystore. Extract them in
 
 ## Usage
 
+Double-click `PronoteModder.bat` (green theme menu + build), or run the GUI:
+
 ```powershell
-python pronote_modder.py
+python scripts\pronote_modder.py
 ```
 
 1. Connect your phone via USB (debugging authorized).
