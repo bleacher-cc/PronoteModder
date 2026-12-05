@@ -847,6 +847,55 @@ def find_adb():
 
 ADB = find_adb() or "adb"
 
+
+def _adb_devices():
+    """Return the list of (serial, state) tuples from `adb devices`; [] on any failure."""
+    try:
+        r = subprocess.run([ADB, "devices"], capture_output=True, text=True, timeout=15)
+        out = r.stdout or ""
+    except Exception:
+        return []
+    devs = []
+    for line in out.splitlines():
+        line = line.strip()
+        if not line or line.startswith("List of devices attached") or line.startswith("*"):
+            continue
+        parts = line.split()
+        if len(parts) >= 2:
+            devs.append((parts[0], parts[1]))
+    return devs
+
+
+def _adb_wait_device(fast_timeout=10, slow_timeout=45):
+    """Wait for a phone usable by adb ('device' state).
+
+    - No device at all: poll for fast_timeout seconds (user may still plug one in).
+    - Device present but unauthorized/offline: keep polling for slow_timeout
+      seconds so the user can accept the 'Allow USB debugging?' dialog.
+    Returns (serial, None) on success or (None, last_seen_devices) on timeout.
+    """
+    deadline = time.time() + fast_timeout
+    seen = []
+    while True:
+        seen = _adb_devices()
+        for serial, state in seen:
+            if state == "device":
+                return serial, None
+        if time.time() >= deadline:
+            break
+        time.sleep(1)
+    if seen:
+        print("  [i] Waiting for the phone to become ready (accept the 'Allow USB debugging?' dialog if shown)...")
+        deadline = time.time() + slow_timeout
+        while time.time() < deadline:
+            seen = _adb_devices()
+            for serial, state in seen:
+                if state == "device":
+                    return serial, None
+            time.sleep(1)
+    return None, seen
+
+
 # --- build logic ---
 FEATURES = [
     ("hide_profile", "Hide profile photo (neutral silhouette)"),
@@ -993,6 +1042,9 @@ def _extract_assets_from_phone():
                                      text=True, stderr=subprocess.STDOUT)
     except Exception as e:
         print(f"  [!] pm path failed: {e}")
+        if not any(st == "device" for _, st in _adb_devices()):
+            print("  [!] No usable Android device connected via ADB (plug the phone in with USB debugging enabled).")
+            print("  [i] Falling back to the base APK from the GitHub release.")
         return
     paths = []
     for line in out.splitlines():
@@ -1241,20 +1293,62 @@ print()
 print("  [*] Installing on phone via ADB...")
 print()
 try:
-    out = subprocess.check_output([ADB, "install", "-r", signed], text=True, stderr=subprocess.STDOUT)
-    print(out.strip())
-except subprocess.CalledProcessError as e:
-    msg = (e.output or "") + (e.stderr or "")
-    print(msg.strip())
-    if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in msg:
-        print("  [!] Signature mismatch: the existing Pronote is signed differently.")
-        print("  [!] Uninstalling the existing app (data will be lost) and reinstalling...")
-        subprocess.call([ADB, "uninstall", "com.IndexEducation.Pronote"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        out = subprocess.check_output([ADB, "install", signed], text=True, stderr=subprocess.STDOUT)
+    # Make sure the adb server is up so the device is enumerated on the first poll.
+    subprocess.call([ADB, "start-server"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("  [i] Waiting for a phone (plug it in / accept the USB debugging dialog)...")
+    serial, devs = _adb_wait_device()
+    if serial is None:
+        print("  [!] No usable device connected via ADB - skipping automatic install.")
+        for s, st in devs:
+            if st == "unauthorized":
+                print(f"  [!] Device {s}: UNAUTHORIZED - accept the 'Allow USB debugging?' dialog on the phone, then re-run.")
+            elif st == "offline":
+                print(f"  [!] Device {s}: offline - unlock the phone screen and replug the USB cable.")
+        if not devs:
+            print("  [!] No phone showed up. Connect it with USB debugging enabled (Developer options) and re-run this script,")
+            print("      or install the APK on the phone manually:")
+        print(f"  [i] Your APK is ready: {signed}")
+        print(f"  [i] Manual install once the phone is connected: adb install -r \"{signed}\"")
+        print("  [i] ...or copy the APK to the phone storage and open it (allow 'install unknown apps').")
+        print()
+        print("  [-] Build finished (automatic install skipped: no phone connected).")
+        sys.exit(0)
+    print(f"  [*] Installing on {serial} ...")
+    try:
+        out = subprocess.check_output([ADB, "-s", serial, "install", "-r", signed],
+                                      text=True, stderr=subprocess.STDOUT, timeout=600)
         print(out.strip())
-    else:
-        raise
-subprocess.call([ADB, "shell", "monkey", "-p", "com.IndexEducation.Pronote", "-c", "android.intent.category.LAUNCHER", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-print("  LAUNCHED")
-print()
-print("  [-] Installation and Launching successful !")
+    except subprocess.CalledProcessError as e:
+        msg = (e.output or "") + (e.stderr or "")
+        print(msg.strip())
+        if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in msg:
+            print("  [!] Signature mismatch: the existing Pronote is signed differently.")
+            print("  [!] Replacing it requires uninstalling first - ALL Pronote data on the phone will be lost.")
+            try:
+                ans = input("  [?] Uninstall and reinstall anyway? [y/N] -> ").strip().lower()
+            except EOFError:
+                ans = ""
+            if ans in ("y", "yes"):
+                subprocess.call([ADB, "-s", serial, "uninstall", "com.IndexEducation.Pronote"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                out = subprocess.check_output([ADB, "-s", serial, "install", signed],
+                                              text=True, stderr=subprocess.STDOUT, timeout=600)
+                print(out.strip())
+            else:
+                print("  [!] Kept the existing install - wiping nothing.")
+                print(f"  [i] Your APK is ready: {signed}")
+                print(f"  [i] Manual install if you accept the data loss: adb install -r \"{signed}\"")
+                sys.exit(1)
+        else:
+            print("  [!] ADB install failed (see adb output above).")
+            print(f"  [i] Manual install: adb install -r \"{signed}\"")
+            sys.exit(1)
+    subprocess.call([ADB, "-s", serial, "shell", "monkey", "-p", "com.IndexEducation.Pronote",
+                     "-c", "android.intent.category.LAUNCHER", "1"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("  LAUNCHED")
+    print()
+    print("  [-] Installation and Launching successful !")
+except KeyboardInterrupt:
+    print()
+    print("  [!] Install cancelled - your built APK stays at:", signed)
