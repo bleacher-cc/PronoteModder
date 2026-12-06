@@ -433,10 +433,12 @@ def generate_inject_js(theme, opts):
             "'.PronoteModder-side-top{display:flex !important;align-items:center !important;justify-content:space-between !important;height:48px !important;min-height:48px !important;padding:0 12px 0 18px !important;border-bottom:1px solid rgba(255,255,255,.07) !important;flex-shrink:0 !important;}',",
             "'.PronoteModder-side-title{font-size:12px !important;font-weight:700 !important;letter-spacing:.08em !important;text-transform:uppercase !important;color:#8e8e94 !important;}',",
             "'.PronoteModder-side-close{display:flex !important;align-items:center !important;justify-content:center !important;width:34px !important;height:34px !important;border:0 !important;background:transparent !important;color:#c8c8ce !important;border-radius:8px !important;padding:0 !important;cursor:pointer !important;}',",
-            f"'.PronoteModder-side-actions{{display:flex !important;flex-direction:column !important;padding:8px 10px 14px !important;gap:2px !important;border-top:1px solid rgba(255,255,255,.07) !important;flex-shrink:0 !important;background:{bg} !important;}}',",
+            f"'.PronoteModder-side-actions{{position:relative !important;display:flex !important;flex-direction:column !important;padding:8px 10px 64px !important;gap:2px !important;border-top:1px solid rgba(255,255,255,.07) !important;flex-shrink:0 !important;background:{bg} !important;}}',",
             "'.PronoteModder-side-act{display:flex !important;align-items:center !important;gap:12px !important;width:100% !important;padding:10px 10px !important;border:0 !important;background:transparent !important;color:#e4e4e8 !important;font-size:14px !important;font-weight:500 !important;text-align:left !important;border-radius:8px !important;cursor:pointer !important;}',",
             "'.PronoteModder-side-act svg{width:19px !important;height:19px !important;flex-shrink:0 !important;}',",
             "'.PronoteModder-side-act.PronoteModder-danger{color:#e06666 !important;}',",
+            "'.PronoteModder-side-themes{box-sizing:border-box !important;position:absolute !important;right:14px !important;bottom:14px !important;display:flex !important;align-items:center !important;justify-content:center !important;width:44px !important;height:44px !important;padding:0 !important;gap:0 !important;border:1px solid rgba(255,255,255,.18) !important;border-radius:50% !important;background:rgba(255,255,255,.08) !important;color:#e4e4e8 !important;box-shadow:0 4px 12px rgba(0,0,0,.30) !important;}',",
+            "'.PronoteModder-side-themes svg{width:21px !important;height:21px !important;}',",
         ])
 
     css_parts.extend([
@@ -711,9 +713,23 @@ def generate_inject_js(theme, opts):
       var notifSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
       var contactSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
       var logoutSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+      var gearSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>';
       act.appendChild(makeBtn('', notifSvg, 'Notifications', function () {{ return bc && bc.querySelectorAll('.notifs-conteneur [role="button"], .notifs-conteneur i')[0]; }}));
       act.appendChild(makeBtn('', contactSvg, 'Contact', function () {{ return bc && bc.querySelectorAll('.notifs-conteneur [role="button"], .notifs-conteneur i')[1]; }}));
       act.appendChild(makeBtn('PronoteModder-danger', logoutSvg, 'Disconnect', function () {{ return bc && bc.querySelector('.cta-mobile-conteneur [role="button"], .cta-mobile-conteneur i'); }}));
+      var gear = document.createElement('button');
+      gear.type = 'button';
+      gear.className = 'PronoteModder-side-act PronoteModder-side-themes';
+      gear.setAttribute('aria-label', 'Paramètres des thèmes');
+      gear.innerHTML = gearSvg;
+      gear.addEventListener('click', function () {{
+        if (window.__PronoteModderOpenThemes) {{
+          window.__PronoteModderOpenThemes();
+          return;
+        }}
+        try {{ document.dispatchEvent(new CustomEvent('PronoteModderOpenThemes')); }} catch (e) {{ }}
+      }});
+      act.appendChild(gear);
       gmc.appendChild(act);
     }}
   }}
@@ -761,16 +777,20 @@ def generate_inject_js(theme, opts):
 """
 
 
-def build_loader_js(themes, default_theme, opts):
+def build_loader_js(themes, default_theme, opts, iab_loader=""):
     """Build PronoteModder-mod.js with EVERY theme embedded, switchable in-app.
 
     Each theme's inject script is generated once at build time and bundled in
     the file. At runtime the loader executes the bundle stored in
     localStorage['PronoteModder_theme'] (falling back to the build-time
-    default). An in-app panel (floating gear button + 'Thèmes' entry in the
-    side menu) switches themes live: it strips the previous bundle's theme
-    CSS variables, updates the status bar color, then executes the newly
+    default). A gear button at the bottom-right of the side menu opens an
+    in-app panel that switches themes live: it strips the previous bundle's
+    theme CSS variables, updates the status bar color, then executes the newly
     selected bundle. Changing theme never requires a rebuild.
+
+    ``iab_loader`` is the same loader embedded for Cordova InAppBrowser pages
+    (the Pronote app itself runs there): the main window injects it on every
+    loadstop so the gear and theme panel also work inside the IAB.
     """
     bundles_js = ",\n".join(
         "    " + json.dumps(t["id"]) + ": " + json.dumps(generate_inject_js(t, opts))
@@ -795,6 +815,7 @@ def build_loader_js(themes, default_theme, opts):
     js = r"""/* Generated by PronoteModder - every theme embedded, switchable in-app */
 (function () {
   try { if (/qr|scan/i.test(window.location.href || '')) return; } catch (e) { }
+  try { if (window.__PronoteModderLoaderLoaded) return; window.__PronoteModderLoaderLoaded = true; } catch (e) { }
 
   var PM_BUNDLES = {
 __BUNDLES__
@@ -804,13 +825,76 @@ __META__
   ];
   var PM_DEFAULT = __DEFAULT__;
   var PM_KEY = 'PronoteModder_theme';
-  var PM_FAB_KEY = 'PronoteModder_hidefab';
-  var PM_HAS_MENU = __HAS_MENU__;
+  var PM_IAB = __IAB_LOADER__;
+  try { window.__PronoteModderOpenThemes = pmOpenPanel; } catch (e) { }
+  var pmGearTouchAt = 0;
+  var pmGearTouching = false;
+  function pmGearTarget (t) {
+    while (t && t !== document) {
+      if (t.classList && (t.classList.contains('PronoteModder-side-themes') || t.classList.contains('PronoteModder-side-rail-themes'))) return t;
+      t = t.parentNode;
+    }
+    return null;
+  }
+  function pmGearHit (ev) {
+    var t = pmGearTarget(ev.target);
+    if (t) return t;
+    try {
+      if (ev.target && ev.target.closest && ev.target.closest('#pm-backdrop, #pm-panel')) return null;
+    } catch (e) { }
+    var x = null, y = null;
+    try {
+      if (ev.changedTouches && ev.changedTouches.length) {
+        x = ev.changedTouches[0].clientX;
+        y = ev.changedTouches[0].clientY;
+      } else if (ev.touches && ev.touches.length) {
+        x = ev.touches[0].clientX;
+        y = ev.touches[0].clientY;
+      } else if (typeof ev.clientX === 'number') {
+        x = ev.clientX;
+        y = ev.clientY;
+      }
+    } catch (e) { }
+    if (x === null || y === null) return null;
+    var list = document.querySelectorAll('.PronoteModder-side-themes, .PronoteModder-side-rail-themes');
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return list[i];
+    }
+    return null;
+  }
+  function pmGearTouchStart (ev) {
+    if (!pmGearHit(ev)) { pmGearTouching = false; return; }
+    pmGearTouching = true;
+    pmGearTouchAt = Date.now();
+    try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+  }
+  function pmGearTouchEnd (ev) {
+    var hit = pmGearTouching || pmGearHit(ev);
+    pmGearTouching = false;
+    if (!hit) return;
+    pmGearTouchAt = Date.now();
+    try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+    pmOpenPanel();
+  }
+  function pmGearClick (ev) {
+    if (!pmGearHit(ev)) return;
+    if (Date.now() - pmGearTouchAt < 700) return;
+    try { ev.preventDefault(); ev.stopPropagation(); } catch (e) { }
+    pmOpenPanel();
+  }
+  try {
+    window.addEventListener('touchstart', pmGearTouchStart, true);
+    window.addEventListener('touchend', pmGearTouchEnd, true);
+    window.addEventListener('click', pmGearClick, true);
+    document.addEventListener('PronoteModderOpenThemes', function () { pmOpenPanel(); }, false);
+  } catch (e) { }
 
   function pmId () {
     try {
       var t = localStorage.getItem(PM_KEY);
       if (t && PM_BUNDLES[t]) return t;
+      if (window.__PronoteModderInitialTheme && PM_BUNDLES[window.__PronoteModderInitialTheme]) return window.__PronoteModderInitialTheme;
     } catch (e) { }
     return PM_DEFAULT;
   }
@@ -826,6 +910,7 @@ __META__
 
   function applyLocal () {
     try {
+      pmStrip();
       var s = document.createElement('script');
       s.textContent = pmInject();
       (document.head || document.documentElement).appendChild(s);
@@ -844,14 +929,53 @@ __META__
       var ref = orig.apply(this, arguments);
       try {
         if (ref && ref.addEventListener) {
+          var lastTheme = '';
+          var themePoll = null;
+          function iabApply (id) {
+            if (!id || !PM_BUNDLES[id]) return;
+            lastTheme = id;
+            try { localStorage.setItem(PM_KEY, id); } catch (e) { }
+            try { pmStatusBar(); } catch (e) { }
+            try { ref.executeScript({ code: PM_BUNDLES[id] }); } catch (e) { }
+            try { ref.executeScript({ code: 'window.__PronoteModderThemeRequest="";' }); } catch (e) { }
+          }
           ref.addEventListener('loadstart', function () {
             try { ref.insertCSS({ code: 'html,body{background-color:' + pmMeta(pmId()).bg + ' !important;background-image:none !important;}' }); } catch (e) { }
           });
           ref.addEventListener('loadstop', function () {
             try {
               if (/qr|scan/i.test(url || '')) return;
-              ref.executeScript({ code: pmInject() });
+              try { ref.executeScript({ code: 'window.__PronoteModderInitialTheme=' + JSON.stringify(pmId()) + ';' }); } catch (e) { }
+              if (PM_IAB) ref.executeScript({ code: PM_IAB });
+              lastTheme = pmId();
+              try { ref.executeScript({ code: PM_BUNDLES[lastTheme] || '' }); } catch (e) { }
+              if (!themePoll) {
+                themePoll = setInterval(function () {
+                  try {
+                    ref.executeScript({ code: 'window.__PronoteModderThemeRequest || ""' }, function (res) {
+                      var id = '';
+                      try {
+                        if (typeof res === 'string') {
+                          var s = res.trim();
+                          if (s.charAt(0) === '[') {
+                            try { var arr = JSON.parse(s); id = arr && arr[0]; } catch (ee) { id = s; }
+                          } else {
+                            id = s;
+                          }
+                        } else if (res && res.length) {
+                          id = res[0];
+                        }
+                      } catch (e) { }
+                      id = String(id || '').replace(/^"|"$/g, '');
+                      if (id && id !== lastTheme && PM_BUNDLES[id]) iabApply(id);
+                    });
+                  } catch (e) { }
+                }, 1000);
+              }
             } catch (e) { }
+          });
+          ref.addEventListener('exit', function () {
+            try { if (themePoll) clearInterval(themePoll); themePoll = null; } catch (e) { }
           });
         }
       } catch (e) { }
@@ -914,14 +1038,15 @@ __META__
   function pmSwitch (id) {
     if (!PM_BUNDLES[id] || id === pmId()) return;
     try { localStorage.setItem(PM_KEY, id); } catch (e) { }
+    try { window.__PronoteModderThemeRequest = id; } catch (e) { }
     pmStrip();
     pmStatusBar();
     applyLocal();
   }
 
   /* ---- settings panel ---- */
-  var PANEL_CSS = '#pm-fab{position:fixed;right:12px;bottom:16px;width:40px;height:40px;border-radius:50%;background:rgba(22,22,26,.82);border:1px solid rgba(255,255,255,.16);z-index:2147483000;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);padding:0;margin:0;cursor:pointer;}'
-    + '#pm-fab svg{width:20px;height:20px;stroke:#d3d3da;}'
+  var PANEL_CSS = '.PronoteModder-side-rail-themes{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:8px auto 0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);color:#e4e4e8;cursor:pointer;flex-shrink:0;}'
+    + '.PronoteModder-side-rail-themes svg{width:20px;height:20px;stroke:currentColor;}'
     + '#pm-backdrop{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.5);z-index:2147483001;display:flex;align-items:flex-end;justify-content:center;}'
     + '#pm-panel{width:min(94vw,430px);max-height:80vh;overflow:auto;background:#1c1c21;color:#e8e8ee;border-radius:16px 16px 0 0;padding:14px 14px 16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box;}'
     + '#pm-panel h2{margin:2px 0 2px;font-size:16px;font-weight:700;}'
@@ -1009,20 +1134,6 @@ __META__
           p.appendChild(row);
         })(PM_META[i]);
       }
-      if (PM_HAS_MENU) {
-        var fabRow = document.createElement('button');
-        fabRow.type = 'button';
-        fabRow.className = 'pm-row';
-        fabRow.textContent = 'Masquer le bouton flottant (réouverture via le menu)';
-        fabRow.addEventListener('click', function () {
-          try { localStorage.setItem(PM_FAB_KEY, '1'); } catch (e) { }
-          var f = document.getElementById('pm-fab');
-          if (f && f.parentNode) f.parentNode.removeChild(f);
-          pmClosePanel();
-          pmToast('Bouton masqué. Réouverture : menu > Thèmes.');
-        });
-        p.appendChild(fabRow);
-      }
       var foot = document.createElement('p');
       foot.className = 'pm-foot';
       foot.textContent = 'Tous les thèmes sont intégrés dans l\'APK - aucun rebuild pour changer.';
@@ -1033,38 +1144,42 @@ __META__
     } catch (e) { }
   }
 
-  var FAB_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>';
-  var MENU_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="13.5" r="1.2"/><circle cx="9" cy="15.5" r="1.2"/><circle cx="16" cy="9.5" r="1.2"/><circle cx="10" cy="9.8" r="1.2"/><path d="M12 21a9 9 0 1 1 9-9c0 2-1.3 3-2.6 3H16a2 2 0 0 0-1.6 3.2c.4.5.2 1.4-.5 1.6-.6.2-1.3.2-1.9.2z"/></svg>';
-
-  function pmAddFab () {
-    try { if (localStorage.getItem(PM_FAB_KEY) === '1') return; } catch (e) { }
-    if (document.getElementById('pm-fab')) return;
-    if (!document.body) return;
-    var b = document.createElement('button');
-    b.id = 'pm-fab';
-    b.type = 'button';
-    b.setAttribute('aria-label', 'Thèmes PronoteModder');
-    b.innerHTML = FAB_SVG;
-    b.addEventListener('click', pmOpenPanel);
-    document.body.appendChild(b);
-  }
+  var MENU_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/></svg>';
 
   function pmAddMenuEntry () {
-    if (!PM_HAS_MENU) return;
-    var act = document.querySelector('.PronoteModder-side-actions');
-    if (!act || act.querySelector('#pm-menu-themes')) return;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'PronoteModder-side-act';
-    btn.id = 'pm-menu-themes';
-    btn.innerHTML = MENU_SVG + '<span>Thèmes</span>';
-    btn.addEventListener('click', pmOpenPanel);
-    act.appendChild(btn);
+    pmEnsurePanelCss();
+    var menus = document.querySelectorAll('.side-menu-mobile');
+    for (var i = 0; i < menus.length; i++) {
+      var sm = menus[i];
+      if (sm.querySelector('.PronoteModder-side-themes, .PronoteModder-side-rail-themes')) continue;
+      var act = sm.querySelector('.PronoteModder-side-actions');
+      if (act) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'PronoteModder-side-act PronoteModder-side-themes';
+        btn.setAttribute('aria-label', 'Paramètres des thèmes');
+        btn.innerHTML = MENU_SVG;
+        btn.addEventListener('click', pmOpenPanel);
+        act.appendChild(btn);
+        continue;
+      }
+      var rail = sm.querySelector('.btn-commands-container');
+      if (!rail) continue;
+      var railBtn = document.createElement('button');
+      railBtn.type = 'button';
+      railBtn.className = 'PronoteModder-side-rail-themes';
+      railBtn.setAttribute('aria-label', 'Paramètres des thèmes');
+      railBtn.innerHTML = MENU_SVG;
+      railBtn.addEventListener('click', pmOpenPanel);
+      rail.appendChild(railBtn);
+    }
   }
 
   function pmBoot () {
-    pmAddFab();
+    pmEnsurePanelCss();
     pmStatusBar();
+    try { window.__PronoteModderThemeRequest = pmId(); } catch (e) { }
+    pmAddMenuEntry();
     setInterval(pmAddMenuEntry, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pmBoot);
@@ -1075,7 +1190,7 @@ __META__
             .replace("__BUNDLES__", bundles_js)
             .replace("__META__", meta_js)
             .replace("__DEFAULT__", json.dumps(default_theme["id"]))
-            .replace("__HAS_MENU__", "true" if opts.get("clean_sidebar") else "false")
+            .replace("__IAB_LOADER__", json.dumps(iab_loader))
             .replace("__TELEM__", telem_block))
 
 
@@ -1119,6 +1234,36 @@ def _adb_devices():
         if len(parts) >= 2:
             devs.append((parts[0], parts[1]))
     return devs
+
+
+def _adb_wait_device(fast_timeout=10, slow_timeout=45):
+    """Wait for a phone usable by adb ('device' state).
+
+    - No device at all: poll for fast_timeout seconds (user may still plug one in).
+    - Device present but unauthorized/offline: keep polling for slow_timeout
+      seconds so the user can accept the 'Allow USB debugging?' dialog.
+    Returns (serial, None) on success or (None, last_seen_devices) on timeout.
+    """
+    deadline = time.time() + fast_timeout
+    seen = []
+    while True:
+        seen = _adb_devices()
+        for serial, state in seen:
+            if state == "device":
+                return serial, None
+        if time.time() >= deadline:
+            break
+        time.sleep(1)
+    if seen:
+        print("  [i] Waiting for the phone to become ready (accept the 'Allow USB debugging?' dialog if shown)...")
+        deadline = time.time() + slow_timeout
+        while time.time() < deadline:
+            seen = _adb_devices()
+            for serial, state in seen:
+                if state == "device":
+                    return serial, None
+            time.sleep(1)
+    return None, seen
 
 
 # --- build logic ---
@@ -1456,7 +1601,8 @@ except Exception as e:
     print(f"  [!] apktool rebuild failed: {e}; using original apk")
     print("  [!] WARNING: the QR scanner layout could not be injected (compiled); scanning may crash on this build")
 print(f"  [*] Embedding {len(THEMES)} themes in the APK (default: {theme['name']}, switchable in-app)...")
-loader_js = build_loader_js(THEMES, theme, opts)
+iab_loader_js = build_loader_js(THEMES, theme, opts)
+loader_js = build_loader_js(THEMES, theme, opts, iab_loader=iab_loader_js)
 print("  [-] Themes embedded")
 
 with open(idx_path, "r", encoding="utf-8") as f:
@@ -1522,3 +1668,75 @@ print("  [-] APK signed")
 print()
 print("  [+] Build successful in -> ", signed)
 print()
+
+# --- install / launch on the phone (unless --no-install) ---
+if any(a in sys.argv[1:] for a in ("-n", "--no-install")):
+    print("  [i] Automatic install skipped (--no-install).")
+    print(f"  [i] Your APK is ready: {signed}")
+    print()
+    sys.exit(0)
+
+print("  [*] Installing on phone via ADB...")
+print()
+try:
+    try:
+        subprocess.call([ADB, "start-server"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+    print("  [i] Waiting for a phone (plug it in / accept the USB debugging dialog)...")
+    serial, devs = _adb_wait_device()
+    if serial is None:
+        print("  [!] No usable device connected via ADB - skipping automatic install.")
+        for s, st in devs:
+            if st == "unauthorized":
+                print(f"  [!] Device {s}: UNAUTHORIZED - accept the 'Allow USB debugging?' dialog on the phone, then re-run.")
+            elif st == "offline":
+                print(f"  [!] Device {s}: offline - unlock the phone screen and replug the USB cable.")
+        if not devs:
+            print("  [!] No phone showed up. Connect it with USB debugging enabled and re-run this script,")
+            print("      or install the APK on the phone manually:")
+        print(f"  [i] Your APK is ready: {signed}")
+        print(f"  [i] Manual install once the phone is connected: adb install -r \"{signed}\"")
+        print("  [i] ...or copy the APK to the phone storage and open it (allow 'install unknown apps').")
+        print()
+        print("  [-] Build finished (automatic install skipped: no phone connected).")
+        sys.exit(0)
+    print(f"  [*] Installing on {serial} ...")
+    try:
+        out = subprocess.check_output([ADB, "-s", serial, "install", "-r", signed],
+                                      text=True, stderr=subprocess.STDOUT, timeout=600)
+        print(out.strip())
+    except subprocess.CalledProcessError as e:
+        msg = (e.output or "") + (e.stderr or "")
+        print(msg.strip())
+        if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in msg:
+            print("  [!] Signature mismatch: the existing Pronote is signed differently.")
+            print("  [!] Replacing it requires uninstalling first - ALL Pronote data on the phone will be lost.")
+            try:
+                ans = input("  [?] Uninstall and reinstall anyway? [y/N] -> ").strip().lower()
+            except EOFError:
+                ans = ""
+            if ans in ("y", "yes"):
+                subprocess.call([ADB, "-s", serial, "uninstall", "com.IndexEducation.Pronote"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                out = subprocess.check_output([ADB, "-s", serial, "install", signed],
+                                              text=True, stderr=subprocess.STDOUT, timeout=600)
+                print(out.strip())
+            else:
+                print("  [!] Kept the existing install - wiping nothing.")
+                print(f"  [i] Your APK is ready: {signed}")
+                print(f"  [i] Manual install if you accept the data loss: adb install -r \"{signed}\"")
+                sys.exit(1)
+        else:
+            print("  [!] ADB install failed (see adb output above).")
+            print(f"  [i] Manual install: adb install -r \"{signed}\"")
+            sys.exit(1)
+    subprocess.call([ADB, "-s", serial, "shell", "monkey", "-p", "com.IndexEducation.Pronote",
+                     "-c", "android.intent.category.LAUNCHER", "1"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("  LAUNCHED")
+    print()
+    print("  [-] Installation and Launching successful !")
+except KeyboardInterrupt:
+    print()
+    print("  [!] Install cancelled - your built APK stays at:", signed)
